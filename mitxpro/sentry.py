@@ -1,6 +1,7 @@
 """Sentry setup and configuration"""
 
 import re
+from urllib.parse import urlsplit
 
 import sentry_sdk
 from celery.exceptions import WorkerLostError
@@ -68,6 +69,28 @@ def _scrub_node(node):
     return node
 
 
+# max_request_body_size="small" still lets these bodies through, and they carry
+# the buyer's billing name, email and address. CyberSource posts every receipt
+# (B2C and B2B) to this endpoint, and failed signature checks log an ERROR there.
+SCRUBBED_REQUEST_BODY_PATHS = frozenset({"/api/order_fulfillment/"})
+
+
+def scrub_request_body(event):
+    """Drop the request body from events raised on endpoints in SCRUBBED_REQUEST_BODY_PATHS.
+
+    Matches on the route-based transaction name as well as request.url: the URL
+    is only added by the WSGI middleware, while DRF attaches request.data and
+    the URL resolver sets the transaction either way.
+    """
+    request = event.get("request")
+    if request and (
+        event.get("transaction") in SCRUBBED_REQUEST_BODY_PATHS
+        or urlsplit(request.get("url") or "").path in SCRUBBED_REQUEST_BODY_PATHS
+    ):
+        request.pop("data", None)
+    return event
+
+
 def before_send(event, hint):
     """
     Filter or transform events before they're sent to Sentry
@@ -84,7 +107,7 @@ def before_send(event, hint):
         if isinstance(exc_value, SHUTDOWN_ERRORS):
             # so we don't want to report expected shutdown errors to sentry
             return None
-    return scrub_pg_details(event)
+    return scrub_pg_details(scrub_request_body(event))
 
 
 def init_sentry(*, dsn, environment, version, log_level, heroku_app_name):

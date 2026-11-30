@@ -5,6 +5,7 @@ import logging
 
 import pytest
 import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.transport import Transport
 
@@ -12,6 +13,7 @@ from mitxpro.sentry import (
     before_send,
     scrub_pg_detail,
     scrub_pg_details,
+    scrub_request_body,
 )
 
 # A real MITXONLINE-6PK exception value, with the learner identifiers replaced.
@@ -196,3 +198,65 @@ def test_real_sdk_scrubs_params_and_local_variables(sentry_transport):
     assert len(sentry_transport.events) == 2
     for event in sentry_transport.events:
         assert "learner@example.invalid" not in json.dumps(event)
+
+
+@pytest.mark.parametrize(
+    "url,transaction,scrubbed",
+    [
+        ("https://xpro.example/api/order_fulfillment/", None, True),
+        (None, "/api/order_fulfillment/", True),
+        ("https://xpro.example/api/checkout/", "/api/checkout/", False),
+        (None, None, False),
+    ],
+)
+def test_scrub_request_body(url, transaction, scrubbed):
+    """Only the order fulfillment endpoint loses its request body."""
+    event = {
+        "transaction": transaction,
+        "request": {"url": url, "method": "POST", "data": {"email": "x"}},
+    }
+    scrub_request_body(event)
+    assert ("data" not in event["request"]) is scrubbed
+    assert event["request"]["method"] == "POST"
+
+
+def test_scrub_request_body_without_request():
+    """Events outside a request are left alone."""
+    assert scrub_request_body({"message": "hi"}) == {"message": "hi"}
+
+
+@pytest.mark.django_db
+def test_order_fulfillment_body_not_sent_to_sentry(settings, client):
+    """A failed CyberSource check must not ship the billing details to Sentry."""
+    settings.CYBERSOURCE_SECURITY_KEY = "fake"
+    transport = FakeTransport()
+    sentry_sdk.init(
+        dsn="https://k@o0.ingest.sentry.io/0",
+        transport=transport,
+        before_send=before_send,
+        default_integrations=False,
+        max_request_body_size="small",
+        integrations=[
+            DjangoIntegration(),
+            LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
+        ],
+    )
+    try:
+        resp = client.post(
+            "/api/order_fulfillment/",
+            {
+                "decision": "ACCEPT",
+                "req_reference_number": "xpro-b2c-dev-1",
+                "req_bill_to_email": "learner@example.invalid",
+                "signed_field_names": "decision,req_reference_number,signed_field_names",
+                "signature": "not-a-real-signature",
+            },
+        )
+        sentry_sdk.flush()
+    finally:
+        sentry_sdk.get_global_scope().set_client(None)
+
+    assert resp.status_code == 403
+    assert len(transport.events) == 1
+    assert "xpro-b2c-dev-1" in json.dumps(transport.events[0])
+    assert "learner@example.invalid" not in json.dumps(transport.events[0])
