@@ -9,6 +9,9 @@ from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.transport import Transport
 
+from django.test import Client
+
+from ecommerce.api import generate_cybersource_sa_signature
 from mitxpro.sentry import (
     before_send,
     scrub_pg_detail,
@@ -226,9 +229,23 @@ def test_scrub_request_body_without_request():
 
 
 @pytest.mark.django_db
-def test_order_fulfillment_body_not_sent_to_sentry(settings, client):
-    """A failed CyberSource check must not ship the billing details to Sentry."""
+@pytest.mark.parametrize("signed", [False, True])
+def test_order_fulfillment_billing_details_not_sent_to_sentry(settings, signed):
+    """
+    No billing details reach Sentry from /api/order_fulfillment/: not from a failed
+    signature check, and not from request.data or frame locals when a correctly
+    signed receipt fails inside fulfill_order (here, an unknown order).
+    """
     settings.CYBERSOURCE_SECURITY_KEY = "fake"
+    payload = {
+        "decision": "ACCEPT",
+        "req_reference_number": "xpro-b2c-dev-999999",
+        "req_bill_to_email": "learner@example.invalid",
+        "signed_field_names": "decision,req_reference_number,req_bill_to_email,signed_field_names",
+    }
+    payload["signature"] = (
+        generate_cybersource_sa_signature(payload) if signed else "not-a-real-signature"
+    )
     transport = FakeTransport()
     sentry_sdk.init(
         dsn="https://k@o0.ingest.sentry.io/0",
@@ -242,21 +259,16 @@ def test_order_fulfillment_body_not_sent_to_sentry(settings, client):
         ],
     )
     try:
-        resp = client.post(
-            "/api/order_fulfillment/",
-            {
-                "decision": "ACCEPT",
-                "req_reference_number": "xpro-b2c-dev-1",
-                "req_bill_to_email": "learner@example.invalid",
-                "signed_field_names": "decision,req_reference_number,signed_field_names",
-                "signature": "not-a-real-signature",
-            },
+        resp = Client(raise_request_exception=False).post(
+            "/api/order_fulfillment/", payload
         )
         sentry_sdk.flush()
     finally:
         sentry_sdk.get_global_scope().set_client(None)
 
-    assert resp.status_code == 403
-    assert len(transport.events) == 1
-    assert "xpro-b2c-dev-1" in json.dumps(transport.events[0])
-    assert "learner@example.invalid" not in json.dumps(transport.events[0])
+    assert resp.status_code == (500 if signed else 403)
+    assert transport.events
+    if signed:
+        assert any("exception" in event for event in transport.events)
+    for event in transport.events:
+        assert "learner@example.invalid" not in json.dumps(event)

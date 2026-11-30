@@ -76,7 +76,7 @@ SCRUBBED_REQUEST_BODY_PATHS = frozenset({"/api/order_fulfillment/"})
 
 
 def scrub_request_body(event):
-    """Drop the request body from events raised on endpoints in SCRUBBED_REQUEST_BODY_PATHS.
+    """Drop the request body and frame locals from events on SCRUBBED_REQUEST_BODY_PATHS.
 
     Matches on the route-based transaction name as well as request.url: the URL
     is only added by the WSGI middleware, while DRF attaches request.data and
@@ -88,6 +88,10 @@ def scrub_request_body(event):
         or urlsplit(request.get("url") or "").path in SCRUBBED_REQUEST_BODY_PATHS
     ):
         request.pop("data", None)
+        # Frame locals carry the same payload, e.g. fulfill_order's request_data
+        for exc in (event.get("exception") or {}).get("values") or []:
+            for frame in (exc.get("stacktrace") or {}).get("frames") or []:
+                frame.pop("vars", None)
     return event
 
 

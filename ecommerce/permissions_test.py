@@ -51,6 +51,7 @@ def test_has_wrong_signature(settings, mocker, caplog):
         ({}, "signature"),
         ({}, "signed_field_names"),
         ({"signed_field_names": "a,missing_field"}, None),
+        ({"signed_field_names": ["a", "signed_field_names"]}, None),  # JSON list
     ],
 )
 def test_malformed_signature_rejected(settings, mocker, overrides, remove):
@@ -66,3 +67,24 @@ def test_malformed_signature_rejected(settings, mocker, overrides, remove):
 
     request = mocker.MagicMock(data=payload)
     assert IsSignedByCyberSource().has_permission(request, mocker.MagicMock()) is False
+
+
+@pytest.mark.parametrize("data", [["signature"], "signature", None])
+def test_non_object_body_rejected(settings, mocker, data):
+    """
+    A JSON body that is not an object should fail the permissions test, not raise
+    """
+    settings.CYBERSOURCE_SECURITY_KEY = "fake"
+    request = mocker.MagicMock(data=data)
+    assert IsSignedByCyberSource().has_permission(request, mocker.MagicMock()) is False
+
+
+def test_unset_security_key_raises(settings, mocker):
+    """
+    A missing CYBERSOURCE_SECURITY_KEY is a server misconfiguration, not a forged request
+    """
+    settings.CYBERSOURCE_SECURITY_KEY = None
+    payload = {"a": "b", "signed_field_names": "a,signed_field_names", "signature": "x"}
+    request = mocker.MagicMock(data=payload)
+    with pytest.raises(AttributeError):
+        IsSignedByCyberSource().has_permission(request, mocker.MagicMock())
