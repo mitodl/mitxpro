@@ -928,9 +928,10 @@ def parse_external_course_data_str(items_str):
     """
     Parses `WhoShouldEnrollPage` and `LearningOutcomesPage` items for the external API.
 
-    If any line starts with a bullet, only bulleted lines are kept, with the bullet
-    stripped. Otherwise the items are the lines after the last line ending in ":"
-    (a trailing one is ignored), or every line after the first if there is none.
+    A line ending in ":" is a heading, never an item. If any line starts with a
+    bullet, only bulleted lines are kept, with the bullet stripped. Otherwise the
+    items are the lines after the first heading, or after the first line if there
+    is none.
 
     Args:
         items_str(str): Raw list text; items are separated by line breaks or by 2+
@@ -944,18 +945,17 @@ def parse_external_course_data_str(items_str):
         for line in EXTERNAL_COURSE_ITEM_SEPARATOR_RE.split(items_str)
         if line.strip()
     ]
-    bullet_items = [
+    items = [
         line.lstrip(EXTERNAL_COURSE_ITEM_BULLETS).strip()
         for line in lines
         if line[0] in EXTERNAL_COURSE_ITEM_BULLETS
     ]
-    if bullet_items:
-        return [item for item in bullet_items if item]
-    heading_index = max(
-        (index for index, line in enumerate(lines[:-1]) if line.endswith(":")),
-        default=0,
-    )
-    return lines[heading_index + 1 :]
+    if not items:
+        heading_index = next(
+            (index for index, line in enumerate(lines) if line.endswith(":")), 0
+        )
+        items = lines[heading_index + 1 :]
+    return [item for item in items if item and not item.endswith(":")]
 
 
 def create_course_overview_page(

@@ -456,7 +456,13 @@ def test_create_learning_outcomes_page(external_course_vendor_keymap):
             ["Healthcare leaders", "Product and R&D leaders"],
         ),
         ("The AI for Senior Executives program is ideal for leaders.", []),
-        ("Ideal for:\nLeaders\nManagers\nNote:", ["Leaders", "Managers", "Note:"]),
+        ("Ideal for:\nLeaders\nManagers\nNote:", ["Leaders", "Managers"]),
+        ("Ideal for:\nLeaders\nSenior executives:\nManagers", ["Leaders", "Managers"]),
+        (
+            "• The program is designed for leaders. It is ideal for:\n\n"
+            "• Senior executives\n\n• Team leaders",
+            ["Senior executives", "Team leaders"],
+        ),
         ("Ideal for:\n•\n• Leaders", ["Leaders"]),
         (
             "Ideal for:\n• Self-driving car teams - all levels",
