@@ -1,5 +1,6 @@
 """Permission classes for ecommerce"""
 
+import hmac
 import logging
 
 from rest_framework.permissions import BasePermission
@@ -20,16 +21,16 @@ class IsSignedByCyberSource(BasePermission):
         Returns true if request params are signed by CyberSource
         """
         signature = generate_cybersource_sa_signature(request.data)
-        if request.data["signature"] == signature:
+        if hmac.compare_digest(request.data["signature"], signature):
             return True
-        else:
-            log.error(
-                "Cybersource signature failed: we expected %s but we got %s. Payload: %s",
-                signature,
-                request.data["signature"],
-                request.data,
-            )
-            return False
+        # Never log the expected signature or the payload: the caller controls
+        # signed_field_names, so the expected value is a valid signature for
+        # their forged payload, and the payload holds billing PII.
+        log.error(
+            "Cybersource signature check failed for reference number %s",
+            request.data.get("req_reference_number"),
+        )
+        return False
 
 
 class HasCouponPermission(BasePermission):
