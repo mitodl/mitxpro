@@ -568,7 +568,7 @@ wheels = [
 
 [[package]]
 name = "cybersource-rest-client-python"
-version = "0.0.80"
+version = "0.0.81"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -582,7 +582,7 @@ dependencies = [
     { name = "standard-imghdr" },
     { name = "urllib3-future" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b9/98/51c4c8c71187bf8c9cdfd613f095716d404fcc7b6e2200181f3d6733cc9d/cybersource_rest_client_python-0.0.80.tar.gz", hash = "sha256:8eeebb5db8a372141b533741041c044f1d8c9441b63d587b41afb4082d3c3b0d", size = 1913825, upload-time = "2026-10-05T09:48:25.069Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/98/10/6fb59844f777315cdede19bc0f8b9addb33b73fc3da2f952fcb66ead0158/cybersource_rest_client_python-0.0.81.tar.gz", hash = "sha256:0bf4c2f34c2cf0819a2d8fed6d8b8b30647e9fcbe2076a02fabccbdb4e8b65ff", size = 1964877, upload-time = "2026-11-13T10:54:26.611Z" }
 
 [[package]]
 name = "datetime"
@@ -1932,7 +1932,7 @@ requires-dist = [
     { name = "boto3", specifier = "==1.44.7" },
     { name = "celery", specifier = "==5.7.0" },
     { name = "celery-redbeat", specifier = "==2.3.3" },
-    { name = "cybersource-rest-client-python", specifier = "==0.0.80" },
+    { name = "cybersource-rest-client-python", specifier = "==0.0.81" },
     { name = "dj-database-url", specifier = "==3.1.2" },
     { name = "django", specifier = "==5.2.17" },
     { name = "django-anymail", extras = ["mailgun"], specifier = "==15.2" },
