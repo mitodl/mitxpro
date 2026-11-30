@@ -11,7 +11,13 @@ from sentry_sdk.transport import Transport
 
 from django.test import Client
 
+from b2b_ecommerce.constants import (
+    REFERENCE_NUMBER_PREFIX as B2B_REFERENCE_NUMBER_PREFIX,
+)
 from ecommerce.api import generate_cybersource_sa_signature
+from ecommerce.constants import (
+    REFERENCE_NUMBER_PREFIX as B2C_REFERENCE_NUMBER_PREFIX,
+)
 from mitxpro.sentry import (
     before_send,
     scrub_pg_detail,
@@ -229,17 +235,25 @@ def test_scrub_request_body_without_request():
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("signed", [False, True])
-def test_order_fulfillment_billing_details_not_sent_to_sentry(settings, signed):
+@pytest.mark.parametrize(
+    "signed,prefix",
+    [
+        (False, B2C_REFERENCE_NUMBER_PREFIX),
+        (True, B2C_REFERENCE_NUMBER_PREFIX),
+        (True, B2B_REFERENCE_NUMBER_PREFIX),
+    ],
+)
+def test_order_fulfillment_billing_details_not_sent_to_sentry(settings, signed, prefix):
     """
     No billing details reach Sentry from /api/order_fulfillment/: not from a failed
     signature check, and not from request.data or frame locals when a correctly
-    signed receipt fails inside fulfill_order (here, an unknown order).
+    signed receipt fails inside fulfill_order or fulfill_b2b_order (here, an
+    unknown order).
     """
     settings.CYBERSOURCE_SECURITY_KEY = "fake"
     payload = {
         "decision": "ACCEPT",
-        "req_reference_number": "xpro-b2c-dev-999999",
+        "req_reference_number": f"{prefix}{settings.ENVIRONMENT}-999999",
         "req_bill_to_email": "learner@example.invalid",
         "signed_field_names": "decision,req_reference_number,req_bill_to_email,signed_field_names",
     }
