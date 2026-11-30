@@ -20,8 +20,20 @@ class IsSignedByCyberSource(BasePermission):
         """
         Returns true if request params are signed by CyberSource
         """
-        signature = generate_cybersource_sa_signature(request.data)
-        if hmac.compare_digest(request.data["signature"], signature):
+        supplied_signature = request.data.get("signature")
+        try:
+            expected_signature = generate_cybersource_sa_signature(request.data)
+        except (KeyError, AttributeError):
+            # signed_field_names is missing, not a string, or names a missing field
+            expected_signature = None
+        if (
+            isinstance(supplied_signature, str)
+            and expected_signature is not None
+            # Compare bytes: compare_digest raises TypeError on non-ASCII str
+            and hmac.compare_digest(
+                supplied_signature.encode(), expected_signature.encode()
+            )
+        ):
             return True
         # Never log the expected signature or the payload: the caller controls
         # signed_field_names, so the expected value is a valid signature for
