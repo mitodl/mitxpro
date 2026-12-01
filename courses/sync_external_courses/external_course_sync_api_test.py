@@ -1197,7 +1197,7 @@ def test_deactivate_missing_course_runs(
 
 @pytest.mark.parametrize(
     "external_course_data",
-    [{"platform": EMERITUS_PLATFORM_NAME}],
+    [{"platform": EMERITUS_PLATFORM_NAME}, {"platform": GLOBAL_ALUMNI_PLATFORM_NAME}],
     indirect=True,
 )
 @pytest.mark.django_db
@@ -1243,8 +1243,8 @@ def test_create_or_update_external_course_page_keeps_duration_without_api_weeks(
 @pytest.mark.parametrize(
     ("has_existing_values", "expected_fields_overridden"),
     [
-        (True, False),  # Existing values should not be overridden
-        (False, True),  # Empty fields should be populated
+        (True, False),  # Existing description and images should not be overridden
+        (False, True),  # Empty description and images should be populated
     ],
 )
 @pytest.mark.django_db
