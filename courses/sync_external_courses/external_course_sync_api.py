@@ -736,23 +736,18 @@ def create_or_update_external_course_page(  # noqa: C901
     else:
         latest_revision = course_page.get_latest_revision_as_object()
 
-        # Only update course page fields with API if they are empty in the latest revision.
         if latest_revision.external_marketing_url != external_course.marketing_url:
             latest_revision.external_marketing_url = external_course.marketing_url
             is_updated = True
 
-        if not latest_revision.duration and external_course.duration:
-            latest_revision.duration = external_course.duration
-            is_updated = True
+        # Duration and weeks always follow the API when it sends a length (mitodl/hq#13652).
+        if external_course.duration:
+            for field in ("duration", "min_weeks", "max_weeks"):
+                if getattr(latest_revision, field) != getattr(external_course, field):
+                    setattr(latest_revision, field, getattr(external_course, field))
+                    is_updated = True
 
-        if not latest_revision.min_weeks and external_course.min_weeks:
-            latest_revision.min_weeks = external_course.min_weeks
-            is_updated = True
-
-        if not latest_revision.max_weeks and external_course.max_weeks:
-            latest_revision.max_weeks = external_course.max_weeks
-            is_updated = True
-
+        # Only update the remaining course page fields with API if they are empty in the latest revision.
         if not latest_revision.description and external_course.description:
             latest_revision.description = external_course.description
             is_updated = True
