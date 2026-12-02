@@ -1468,7 +1468,10 @@ def test_update_external_course_runs_uses_earliest_run_weeks(reverse_feed):
         "start_date": "2099-08-30",
         "total_weeks": 0,
     }
-    same_start_run = {**_external_course_row("MO-AICY", "MO-AICY-99-09#2"), "total_weeks": 7}
+    same_start_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-09#2"),
+        "total_weeks": 7,
+    }
     feed = [
         expired_run,
         skipped_run,
