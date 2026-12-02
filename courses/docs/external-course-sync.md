@@ -84,7 +84,8 @@ Creates or updates the product and product version for the course run
 
 - If the external course page exists, it is updated with new data if necessary.
   - `external_marketing_url` always follows the API. So do `duration`, `min_weeks` and `max_weeks`,
-    unless the API sends no length (`total_weeks` is 0). The other fields are filled only when empty.
+    unless no run of the course has a length (`total_weeks` is 0). The length comes from the course's earliest
+    run that the sync keeps, so all runs of a course give its page one value. The other fields are filled only when empty.
   - **Fields updated**:
     - `external_marketing_url`
     - `duration`

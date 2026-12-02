@@ -1431,6 +1431,70 @@ def test_external_course_readable_id_keeps_full_course_tag():
     assert external_course.course_readable_id == "course-v1:xPRO+MO_MTE_SEPO"
 
 
+@pytest.mark.parametrize("reverse_feed", [False, True])
+@pytest.mark.django_db
+def test_update_external_course_runs_uses_earliest_run_weeks(reverse_feed):
+    """
+    Runs of one course with different lengths give the page the length of the earliest
+    run the sync keeps, whatever the feed order, and syncing again adds no page revision.
+    Expired runs, runs skipped for bad data and runs without a length are ignored.
+    """
+    home_page = HomePageFactory.create(title="Home Page", subhead="<p>subhead</p>")
+    CourseIndexPageFactory.create(parent=home_page, title="Courses")
+    later_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-11#1"),
+        "start_date": "2099-11-30",
+        "end_date": "2099-12-30",
+        "total_weeks": 6,
+    }
+    earliest_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-09#1"),
+        "total_weeks": 5,
+    }
+    expired_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-20-01#1"),
+        "start_date": "2020-01-01",
+        "end_date": "2020-02-01",
+        "total_weeks": 4,
+    }
+    skipped_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-07#1"),
+        "start_date": "2099-07-30",
+        "list_currency": "EUR",
+        "total_weeks": 3,
+    }
+    no_length_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-08#1"),
+        "start_date": "2099-08-30",
+        "total_weeks": 0,
+    }
+    same_start_run = {**_external_course_row("MO-AICY", "MO-AICY-99-09#2"), "total_weeks": 7}
+    feed = [
+        expired_run,
+        skipped_run,
+        no_length_run,
+        earliest_run,
+        same_start_run,
+        later_run,
+    ]
+    if reverse_feed:
+        feed.reverse()
+
+    update_external_course_runs(feed, keymap=EmeritusKeyMap())
+    course_page = Course.objects.get(external_course_id="MO-AICY").page
+    revision_count = course_page.revisions.count()
+    stats = update_external_course_runs(
+        feed, keymap=EmeritusKeyMap()
+    ).get_unformatted_stats()
+
+    latest_revision = course_page.get_latest_revision_as_object()
+    assert latest_revision.duration == "5 Weeks"
+    assert latest_revision.min_weeks == 5
+    assert latest_revision.max_weeks == 5
+    assert course_page.revisions.count() == revision_count
+    assert not stats["course_pages_updated"]
+
+
 @pytest.mark.django_db
 def test_update_external_course_runs_syncs_same_tag_from_two_vendors():
     """
