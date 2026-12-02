@@ -27,13 +27,12 @@ import ProfilePages from "./pages/profile/ProfilePages";
 import AccountSettingsPage from "./pages/settings/AccountSettingsPage";
 import EmailConfirmPage from "./pages/settings/EmailConfirmPage";
 
-import type { Match, Location } from "react-router";
+import type { Location } from "react-router";
 import type { CurrentUser } from "../flow/authTypes";
 import catalog from "../lib/queries/catalog";
 import type { CourseTopic } from "../flow/courseTypes";
 
 type Props = {
-  match: Match,
   location: Location,
   currentUser: ?CurrentUser,
   addUserNotification: Function,
@@ -94,7 +93,7 @@ export class App extends React.Component<Props, void> {
           <Route path={String(routes.login)} component={LoginPages} />
           <Route path={String(routes.register)} component={RegisterPages} />
           <PrivateRoute
-            path={String(routes.checkoutResult)}
+            path={routes.checkoutResult}
             component={CheckoutResultPage}
           />
           <PrivateRoute path={routes.checkout} component={CheckoutPage} />
@@ -108,11 +107,11 @@ export class App extends React.Component<Props, void> {
             component={EcommerceBulkPages}
           />
           <PrivateRoute
-            path={String(routes.accountSettings)}
+            path={routes.accountSettings}
             component={AccountSettingsPage}
           />
           <Route
-            path={String(routes.account.confirmEmail)}
+            path={routes.account.confirmEmail}
             component={EmailConfirmPage}
           />
         </Switch>

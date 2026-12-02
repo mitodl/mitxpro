@@ -9,6 +9,7 @@ import { routes } from "../lib/urls";
 import IntegrationTestHelper from "../util/integration_test_helper";
 import { makeUser, makeUnusedCoupon } from "../factories/user";
 import { ALERT_TYPE_UNUSED_COUPON } from "../constants";
+import PrivateRoute from "../components/PrivateRoute";
 import DashboardPage from "./pages/DashboardPage";
 import ReceiptPage from "./pages/ReceiptPage";
 import LoginPages from "./pages/login/LoginPages";
@@ -31,7 +32,6 @@ describe("Top-level App", () => {
       InnerApp,
       {},
       {
-        match: { url: routes.root },
         location: {
           pathname: routes.root,
         },
@@ -133,6 +133,31 @@ describe("Top-level App", () => {
 
         assert.equal(matchedComponent(inner, url), expectedComponent);
       });
+    });
+
+    it("only matches the dashboard route exactly", async () => {
+      const { inner } = await renderPage();
+      inner.setProps({ currentUser: makeUser() });
+
+      assert.isNull(matchedComponent(inner, "/dashboard/foo/"));
+    });
+
+    it("requires login for the private routes only", async () => {
+      const { inner } = await renderPage();
+      inner.setProps({ currentUser: makeUser() });
+
+      const privatePaths = inner
+        .find(Switch)
+        .children()
+        .filterWhere((child) => child.type() === PrivateRoute)
+        .map((child) => child.prop("path"));
+      assert.deepEqual(privatePaths, [
+        routes.dashboard,
+        routes.receipt,
+        routes.checkoutResult,
+        routes.checkout,
+        routes.accountSettings,
+      ]);
     });
   });
 });

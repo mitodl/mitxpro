@@ -61,6 +61,6 @@ export const routes = {
   receipt: "/receipt/:orderId/",
 
   account: include("/account/", {
-    confirmEmail: "confirm-email",
+    confirmEmail: "confirm-email/",
   }),
 };
