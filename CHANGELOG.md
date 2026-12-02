@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2026.12.1.1] - 2026-12-01
+
+### Changes
+
+- **chore(deps): update dependency posthog-js to v1.455.4** (#4261) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency boto3 to v1.44.9** (#4263) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update nginx docker tag to v1.31.9** (#4262) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency jsdom to v31** (#4249) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency cybersource-rest-client-python to v0.0.81** (#4264) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update astral-sh/setup-uv action to v10.4.0** (#4265) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update pre-commit hook zizmorcore/zizmor-pre-commit to v1.33.1** (#4267) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency faker to v40.63.0** (#4266) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency stylelint to v18** (#4250) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update node.js to 49f7ada** (#4256) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency jquery to v3.8.0** (#4257) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency boto3 to v1.44.7** (#4252) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update pre-commit hook astral-sh/ruff-pre-commit to v0.17.6** (#4246) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency webpack to v5.113.0** (#4243) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update zizmorcore/zizmor-action action to v0.8.1** (#4247) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency django-robots to v7** (#4248) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update babel monorepo** (#4237) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency @sentry/browser to v11.16.0** (#4240) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency prek to v0.5.11** (#4239) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency astral-sh/uv to v0.13.9** (#4238) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency autoprefixer to v10.7.0** (#4241) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency posthog-js to v1.453.2** (#4242) by 29139614+renovate[bot]@users.noreply.github.com
+
 ## [2026.11.24.1] - 2026-11-24
 
 ### Changes
