@@ -69,18 +69,20 @@ def _scrub_node(node):
     return node
 
 
-# max_request_body_size="small" still lets these bodies through, and they carry
-# the buyer's billing name, email and address. CyberSource posts every receipt
-# (B2C and B2B) to this endpoint, and failed signature checks log an ERROR there.
+# max_request_body_size="small" still attaches request bodies up to 1,000 bytes,
+# and these carry the buyer's billing name, email and address. CyberSource posts
+# every receipt (B2C and B2B) to this endpoint, and failed signature checks log an
+# ERROR there. Frame locals carry the same payload whatever the body size.
 SCRUBBED_REQUEST_BODY_PATHS = frozenset({"/api/order_fulfillment/"})
 
 
 def scrub_request_body(event):
     """Drop the request body and frame locals from events on SCRUBBED_REQUEST_BODY_PATHS.
 
-    Matches on the route-based transaction name as well as request.url: the URL
-    is only added by the WSGI middleware, while DRF attaches request.data and
-    the URL resolver sets the transaction either way.
+    Matches on the route-based transaction name, which the Django integration
+    sets in the same hook that registers the processor attaching request.data
+    (read from DRF's parsed body). request.url is a fallback in case
+    transaction_style changes and the transaction is no longer the route.
     """
     request = event.get("request")
     if request and (

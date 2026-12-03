@@ -4,6 +4,7 @@ import hmac
 import logging
 from collections.abc import Mapping
 
+from django.conf import settings
 from rest_framework.permissions import BasePermission
 
 from ecommerce.api import generate_cybersource_sa_signature
@@ -21,23 +22,27 @@ class IsSignedByCyberSource(BasePermission):
         """
         Returns true if request params are signed by CyberSource
         """
-        # A JSON body can be a list or a string; CyberSource always posts form data
+        # Fail loudly on a misconfigured key (unset, or not UTF-8 encodable) before
+        # the try below turns encoding errors from the payload into a failed check
+        settings.CYBERSOURCE_SECURITY_KEY.encode("utf-8")
+        # A JSON body need not be an object; CyberSource always posts form data
         data = request.data if isinstance(request.data, Mapping) else {}
         supplied_signature = data.get("signature")
         expected_signature = None
         if isinstance(data.get("signed_field_names"), str):
             try:
                 expected_signature = generate_cybersource_sa_signature(data)
-            except KeyError:
-                # signed_field_names names a field that isn't in the payload
+            except (KeyError, UnicodeEncodeError):
+                # signed_field_names names a field that isn't in the payload, or a
+                # field value can't be UTF-8 encoded (a lone surrogate from JSON)
                 pass
         if (
+            # A valid signature is Base64, so ASCII. compare_digest raises
+            # TypeError on a non-ASCII str, so reject those first.
             isinstance(supplied_signature, str)
+            and supplied_signature.isascii()
             and expected_signature is not None
-            # Compare bytes: compare_digest raises TypeError on non-ASCII str
-            and hmac.compare_digest(
-                supplied_signature.encode(), expected_signature.encode()
-            )
+            and hmac.compare_digest(supplied_signature, expected_signature)
         ):
             return True
         # Never log the expected signature or the payload: the caller controls

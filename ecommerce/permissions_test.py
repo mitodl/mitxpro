@@ -52,6 +52,10 @@ def test_has_wrong_signature(settings, mocker, caplog):
         ({}, "signed_field_names"),
         ({"signed_field_names": "a,missing_field"}, None),
         ({"signed_field_names": ["a", "signed_field_names"]}, None),  # JSON list
+        # A JSON "\ud800" escape decodes to a lone surrogate. In the signature the
+        # ASCII check rejects it; in a signed field it can't be UTF-8 encoded.
+        ({"signature": "\ud800"}, None),
+        ({"a": "\ud800"}, None),
     ],
 )
 def test_malformed_signature_rejected(settings, mocker, overrides, remove):
@@ -79,12 +83,22 @@ def test_non_object_body_rejected(settings, mocker, data):
     assert IsSignedByCyberSource().has_permission(request, mocker.MagicMock()) is False
 
 
-def test_unset_security_key_raises(settings, mocker):
+@pytest.mark.parametrize(
+    "key,error",
+    [
+        (None, AttributeError),
+        # What Python makes of a non-UTF-8 byte in an environment variable
+        ("abc\udcff", UnicodeEncodeError),
+    ],
+)
+def test_misconfigured_security_key_raises(settings, mocker, key, error):
     """
-    A missing CYBERSOURCE_SECURITY_KEY is a server misconfiguration, not a forged request
+    An unset or unencodable CYBERSOURCE_SECURITY_KEY is a server misconfiguration,
+    so it should raise rather than reject every receipt as forged. The exception
+    types are incidental; the point is that the check doesn't return False.
     """
-    settings.CYBERSOURCE_SECURITY_KEY = None
+    settings.CYBERSOURCE_SECURITY_KEY = key
     payload = {"a": "b", "signed_field_names": "a,signed_field_names", "signature": "x"}
     request = mocker.MagicMock(data=payload)
-    with pytest.raises(AttributeError):
+    with pytest.raises(error):
         IsSignedByCyberSource().has_permission(request, mocker.MagicMock())
