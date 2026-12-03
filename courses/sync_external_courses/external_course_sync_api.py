@@ -167,10 +167,7 @@ class ExternalCourse:
         ) or (self.start_date + timedelta(days=7))
 
         self.marketing_url = clean_url(external_course_json.get("landing_page_url"))
-        total_weeks = int(external_course_json.get("total_weeks"))
-        self.duration = f"{total_weeks} Weeks" if total_weeks != 0 else ""
-        self.min_weeks = total_weeks
-        self.max_weeks = total_weeks
+        self.set_total_weeks(int(external_course_json.get("total_weeks")))
         # If there is no language in the API we will default it to "English"
         self.language = external_course_json.get("language", "English").strip()
 
@@ -196,6 +193,12 @@ class ExternalCourse:
             if external_course_json.get("program_for")
             else []
         )
+
+    def set_total_weeks(self, total_weeks):
+        """Set duration, min_weeks and max_weeks from the course length in weeks."""
+        self.duration = f"{total_weeks} Weeks" if total_weeks != 0 else ""
+        self.min_weeks = total_weeks
+        self.max_weeks = total_weeks
 
     def validate_required_fields(self, keymap):
         """
@@ -342,6 +345,44 @@ def atomic_or_record_failure(stats_collector, external_course, course_index_page
     )
 
 
+def get_course_total_weeks(external_courses, keymap):
+    """
+    Map each course code to the `total_weeks` of its earliest run that the sync keeps,
+    so every run of a course gives its page the same length.
+
+    Runs the sync skips (bad data or dates) and runs without a length are left out.
+
+    Args:
+        external_courses(list[dict]): A list of External Courses as a dict.
+        keymap(ExternalCourseVendorBaseKeyMap): An ExternalCourseVendorBaseKeyMap object
+    Returns:
+        dict: Course code to total weeks
+    """
+    earliest_runs = {}
+    for external_course_json in external_courses:
+        external_course = ExternalCourse(external_course_json, keymap)
+        is_kept = (
+            external_course.min_weeks
+            and external_course.validate_required_fields(keymap)[0]
+            and external_course.validate_list_currency()[0]
+            and validate_courserun_dates(
+                external_course.start_date,
+                external_course.end_date,
+                external_course.enrollment_end,
+            )[0]
+        )
+        if not is_kept:
+            continue
+        earliest_run = earliest_runs.get(external_course.course_code)
+        # Run code breaks start-date ties, so the pick never depends on feed order.
+        if earliest_run is None or (
+            external_course.start_date,
+            external_course.course_run_code,
+        ) < (earliest_run.start_date, earliest_run.course_run_code):
+            earliest_runs[external_course.course_code] = external_course
+    return {code: run.min_weeks for code, run in earliest_runs.items()}
+
+
 def update_external_course_runs(external_courses, keymap):  # noqa: C901, PLR0915
     """
     Updates or creates the required course data i.e. Course, CourseRun,
@@ -370,8 +411,12 @@ def update_external_course_runs(external_courses, keymap):  # noqa: C901, PLR091
     )
     stats_collector.add_bulk("course_runs_deactivated", deactivated_course_run_codes)
 
+    course_total_weeks = get_course_total_weeks(external_courses, keymap)
     for external_course_json in external_courses:
         external_course = ExternalCourse(external_course_json, keymap)
+        total_weeks = course_total_weeks.get(external_course.course_code)
+        if total_weeks:
+            external_course.set_total_weeks(total_weeks)
 
         log.info(
             "Creating or updating course metadata for title: {}, course_code: {}, course_run_code: {}".format(  # noqa: G001, UP032
@@ -736,23 +781,18 @@ def create_or_update_external_course_page(  # noqa: C901
     else:
         latest_revision = course_page.get_latest_revision_as_object()
 
-        # Only update course page fields with API if they are empty in the latest revision.
         if latest_revision.external_marketing_url != external_course.marketing_url:
             latest_revision.external_marketing_url = external_course.marketing_url
             is_updated = True
 
-        if not latest_revision.duration and external_course.duration:
-            latest_revision.duration = external_course.duration
-            is_updated = True
+        # Duration and weeks always follow the API when it sends a length (mitodl/hq#13652).
+        if external_course.duration:
+            for field in ("duration", "min_weeks", "max_weeks"):
+                if getattr(latest_revision, field) != getattr(external_course, field):
+                    setattr(latest_revision, field, getattr(external_course, field))
+                    is_updated = True
 
-        if not latest_revision.min_weeks and external_course.min_weeks:
-            latest_revision.min_weeks = external_course.min_weeks
-            is_updated = True
-
-        if not latest_revision.max_weeks and external_course.max_weeks:
-            latest_revision.max_weeks = external_course.max_weeks
-            is_updated = True
-
+        # Only update the remaining course page fields with API if they are empty in the latest revision.
         if not latest_revision.description and external_course.description:
             latest_revision.description = external_course.description
             is_updated = True

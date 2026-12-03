@@ -1200,11 +1200,51 @@ def test_deactivate_missing_course_runs(
     [{"platform": EMERITUS_PLATFORM_NAME}, {"platform": GLOBAL_ALUMNI_PLATFORM_NAME}],
     indirect=True,
 )
+@pytest.mark.django_db
+def test_create_or_update_external_course_page_keeps_duration_without_api_weeks(
+    external_course_data,
+):
+    """
+    Test that `create_or_update_external_course_page` keeps the page duration and weeks
+    when the API sends no length.
+    """
+    home_page = HomePageFactory.create(title="Home Page", subhead="<p>subhead</p>")
+    course_index_page = CourseIndexPageFactory.create(parent=home_page, title="Courses")
+    course = CourseFactory.create(is_external=True, page=None)
+    external_course_page = ExternalCoursePageFactory.create(
+        parent=course_index_page,
+        course=course,
+        duration="12 Weeks",
+        min_weeks=12,
+        max_weeks=12,
+    )
+    external_course_page.save_revision().publish()
+    external_course_data["total_weeks"] = 0
+    keymap = get_keymap(external_course_data["course_run_code"])
+
+    external_course_page, *_ = create_or_update_external_course_page(
+        course_index_page,
+        course,
+        ExternalCourse(external_course_data, keymap=keymap),
+        keymap=keymap,
+    )
+
+    latest_revision = external_course_page.get_latest_revision_as_object()
+    assert latest_revision.duration == "12 Weeks"
+    assert latest_revision.min_weeks == 12
+    assert latest_revision.max_weeks == 12
+
+
+@pytest.mark.parametrize(
+    "external_course_data",
+    [{"platform": EMERITUS_PLATFORM_NAME}, {"platform": GLOBAL_ALUMNI_PLATFORM_NAME}],
+    indirect=True,
+)
 @pytest.mark.parametrize(
     ("has_existing_values", "expected_fields_overridden"),
     [
-        (True, False),  # Existing values should not be overridden
-        (False, True),  # Empty fields should be populated
+        (True, False),  # Existing description and images should not be overridden
+        (False, True),  # Empty description and images should be populated
     ],
 )
 @pytest.mark.django_db
@@ -1215,7 +1255,7 @@ def test_create_or_update_external_course_page_field_override(
 ):
     """
     Test that `create_or_update_external_course_page` only updates empty fields,
-    except for marketing URL which is always updated.
+    except for marketing URL, duration and weeks, which always follow the API.
     """
     home_page = HomePageFactory.create(title="Home Page", subhead="<p>subhead</p>")
     course_index_page = CourseIndexPageFactory.create(parent=home_page, title="Courses")
@@ -1268,10 +1308,13 @@ def test_create_or_update_external_course_page_field_override(
 
     latest_revision = external_course_page.get_latest_revision_as_object()
 
-    # Marketing URL should always be updated
+    # Marketing URL, duration and weeks should always be updated
     assert latest_revision.external_marketing_url == clean_url(
         external_course_data["landing_page_url"]
     )
+    assert latest_revision.duration == f"{external_course_data['total_weeks']} Weeks"
+    assert latest_revision.min_weeks == external_course_data["total_weeks"]
+    assert latest_revision.max_weeks == external_course_data["total_weeks"]
     assert course_page_updated is True
     assert course_page_created is False
     # The page has no unpublished changes here, so the update is published.
@@ -1280,11 +1323,6 @@ def test_create_or_update_external_course_page_field_override(
     # Check if fields were overridden based on whether they had existing values
     if expected_fields_overridden:
         # Empty fields should be updated with API data
-        assert (
-            latest_revision.duration == f"{external_course_data['total_weeks']} Weeks"
-        )
-        assert latest_revision.min_weeks == external_course_data["total_weeks"]
-        assert latest_revision.max_weeks == external_course_data["total_weeks"]
         assert latest_revision.description == external_course_data["description"]
         assert (
             latest_revision.background_image.title == external_course_data["image_name"]
@@ -1294,9 +1332,6 @@ def test_create_or_update_external_course_page_field_override(
         )
     else:
         # Existing values should remain unchanged
-        assert latest_revision.duration == existing_duration
-        assert latest_revision.min_weeks == existing_min_weeks
-        assert latest_revision.max_weeks == existing_max_weeks
         assert latest_revision.description == existing_description
         assert latest_revision.background_image == existing_image
         assert latest_revision.thumbnail_image == existing_image
@@ -1394,6 +1429,73 @@ def test_external_course_readable_id_keeps_full_course_tag():
         _external_course_row("MO-MTE.SEPO", "MO-MTE.SEPO-99-09#1"), EmeritusKeyMap()
     )
     assert external_course.course_readable_id == "course-v1:xPRO+MO_MTE_SEPO"
+
+
+@pytest.mark.parametrize("reverse_feed", [False, True])
+@pytest.mark.django_db
+def test_update_external_course_runs_uses_earliest_run_weeks(reverse_feed):
+    """
+    Runs of one course with different lengths give the page the length of the earliest
+    run the sync keeps, whatever the feed order, and syncing again adds no page revision.
+    Expired runs, runs skipped for bad data and runs without a length are ignored.
+    """
+    home_page = HomePageFactory.create(title="Home Page", subhead="<p>subhead</p>")
+    CourseIndexPageFactory.create(parent=home_page, title="Courses")
+    later_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-11#1"),
+        "start_date": "2099-11-30",
+        "end_date": "2099-12-30",
+        "total_weeks": 6,
+    }
+    earliest_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-09#1"),
+        "total_weeks": 5,
+    }
+    expired_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-20-01#1"),
+        "start_date": "2020-01-01",
+        "end_date": "2020-02-01",
+        "total_weeks": 4,
+    }
+    skipped_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-07#1"),
+        "start_date": "2099-07-30",
+        "list_currency": "EUR",
+        "total_weeks": 3,
+    }
+    no_length_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-08#1"),
+        "start_date": "2099-08-30",
+        "total_weeks": 0,
+    }
+    same_start_run = {
+        **_external_course_row("MO-AICY", "MO-AICY-99-09#2"),
+        "total_weeks": 7,
+    }
+    feed = [
+        expired_run,
+        skipped_run,
+        no_length_run,
+        earliest_run,
+        same_start_run,
+        later_run,
+    ]
+    if reverse_feed:
+        feed.reverse()
+
+    update_external_course_runs(feed, keymap=EmeritusKeyMap())
+    course_page = Course.objects.get(external_course_id="MO-AICY").page
+    revision_count = course_page.revisions.count()
+    stats = update_external_course_runs(
+        feed, keymap=EmeritusKeyMap()
+    ).get_unformatted_stats()
+
+    latest_revision = course_page.get_latest_revision_as_object()
+    assert latest_revision.duration == "5 Weeks"
+    assert latest_revision.min_weeks == 5
+    assert latest_revision.max_weeks == 5
+    assert course_page.revisions.count() == revision_count
+    assert not stats["course_pages_updated"]
 
 
 @pytest.mark.django_db
