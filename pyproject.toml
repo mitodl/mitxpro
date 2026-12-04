@@ -67,7 +67,7 @@ dependencies = [
     "pygsheets==2.0.2",
     "redis==7.4.1",
     "requests>=2.31.0,<3",
-    "sentry-sdk>=2.0.0,<3",
+    "sentry-sdk>=3.0.1,<4",
     "setuptools<=81.0.0",  # capped by cybersource-rest-client-python (needs pkg_resources)
     "social-auth-app-django>=7.2.0,<8",
     "ulid-py>=1.1.0,<2",
