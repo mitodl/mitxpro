@@ -1,5 +1,6 @@
 """Sentry setup and configuration"""
 
+import logging
 import re
 
 import sentry_sdk
@@ -15,7 +16,7 @@ SHUTDOWN_ERRORS = (WorkerLostError, SystemExit)
 # Postgres appends a DETAIL line to constraint violations that echoes the whole
 # offending row -- on a users table that is the learner's name, email and
 # external UUID.  psycopg puts it in str(exc), so it ships inside the exception
-# value, where no SDK privacy setting reaches it: send_default_pii governs
+# value, where no SDK privacy setting reaches it: data_collection governs
 # user/cookie/header capture and max_request_body_size governs request bodies,
 # and neither touches exception text.
 #
@@ -103,21 +104,33 @@ def init_sentry(*, dsn, environment, version, log_level, heroku_app_name):
         environment=environment,
         release=version,
         before_send=before_send,
-        # Request bodies are NOT gated on send_default_pii: the SDK sets
-        # request.data unconditionally (RequestExtractor.extract_into_event)
-        # and this is the only control (request_body_within_bounds).  Left
+        # Incoming request bodies are collected by default (data_collection
+        # http_bodies) and this is the size control on them
+        # (request_body_within_bounds).  Left
         # unset it defaults to "medium", i.e. 10,000-byte bodies -- checkout,
         # B2B checkout, CyberSource order fulfillment, registration and
         # profile payloads.  Set explicitly so the choice is findable here
         # rather than in a dependency's defaults.
         max_request_body_size="small",
+        # sentry-sdk 3 collects user identity, IPs and cookies by default;
+        # keep the 2.x send_default_pii=False behaviour.
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": ["incoming_request"],
+        },
         integrations=[
             DjangoIntegration(),
             CeleryIntegration(),
-            LoggingIntegration(level=log_level),
+            # In 3.x `level` feeds Sentry Logs and `event_level` defaults to
+            # None, so logged errors would stop creating issues.
+            LoggingIntegration(
+                level=None,
+                event_level=logging.ERROR,
+                breadcrumb_level=log_level,
+            ),
         ],
     )
 
-    with sentry_sdk.configure_scope() as scope:
-        if heroku_app_name:
-            scope.set_tag("review_app_name", heroku_app_name)
+    if heroku_app_name:
+        sentry_sdk.get_global_scope().set_tag("review_app_name", heroku_app_name)
