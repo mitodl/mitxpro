@@ -287,7 +287,10 @@ def send_messages(messages):
         try:
             msg.send()
         except:  # noqa: E722
-            log.exception("Error sending email '%s' to %s", msg.subject, msg.to)
+            # Log the recipient count, not the addresses: this reaches Sentry
+            log.exception(
+                "Error sending email '%s' to %d recipient(s)", msg.subject, len(msg.to)
+            )
 
 
 def send_message(message):
