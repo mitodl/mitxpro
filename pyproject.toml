@@ -17,7 +17,7 @@ dependencies = [
     "beautifulsoup4==4.15.0",
     "boto3==1.44.9",
     "celery==5.7.0",
-    "celery-redbeat==2.3.3",
+    "celery-redbeat==2.4.2",
     "cybersource-rest-client-python==0.0.81",
     "dj-database-url==3.1.2",
     "django==5.2.17",
