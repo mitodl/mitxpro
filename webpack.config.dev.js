@@ -9,9 +9,19 @@ const { config, babelSharedLoader } = require(
 const hotEntry = (host, port) =>
   `webpack-hot-middleware/client?path=http://${host}:${port}/__webpack_hmr&timeout=20000&reload=true`;
 
+// Every page loads the "style" entry first (see base.html) plus one or more of
+// the other entries. If each entry carried its own webpack runtime they would
+// all overwrite the same hot-update global and hot updates would be delivered
+// to the wrong runtime. Making the other entries depend on "style" gives the
+// page a single runtime (and a single hot-reload client) that owns them all.
+const RUNTIME_ENTRY = "style";
+
 const insertHotReload = (host, port, entries) =>
-  R.map(
-    R.compose(R.flatten, (v) => [v].concat(hotEntry(host, port))),
+  R.mapObjIndexed(
+    (entry, name) =>
+      name === RUNTIME_ENTRY
+        ? [entry, hotEntry(host, port)]
+        : { import: entry, dependOn: RUNTIME_ENTRY },
     entries,
   );
 
