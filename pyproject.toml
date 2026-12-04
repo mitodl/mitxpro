@@ -42,7 +42,7 @@ dependencies = [
     "ipython>=9.0.0,<10",
     "mitol-django-authentication==2026.10.30",
     "mitol-django-common==2026.10.29",
-    "mitol-django-digital-credentials==2023.12.19",
+    "mitol-django-digital-credentials==2026.10.30",
     "mitol-django-hubspot-api==2026.10.30",
     "mitol-django-mail==2026.10.30",
     "mitol-django-oauth-toolkit-extensions==2026.10.30",

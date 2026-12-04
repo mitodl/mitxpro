@@ -1696,19 +1696,21 @@ wheels = [
 
 [[package]]
 name = "mitol-django-digital-credentials"
-version = "2023.12.19"
+version = "2026.10.30"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "certifi" },
     { name = "django" },
     { name = "django-oauth-toolkit" },
+    { name = "django-stubs" },
     { name = "djangorestframework" },
     { name = "factory-boy" },
     { name = "mitol-django-common" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7f/ac/37f82b19697e22500b3df3547ca9f72b02a3416875d795f38906168a409d/mitol-django-digital-credentials-2023.12.19.tar.gz", hash = "sha256:bf745e99a4c3af4d6c3489107758ba5474918c1b9bd7c66be5bd91cc99020c56", size = 10911, upload-time = "2023-12-19T17:53:27.338Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/ba/4d5764573eabeae51061539ae41e885aa5b762a9435b66c439fb3bcb031c/mitol_django_digital_credentials-2026.10.30.tar.gz", hash = "sha256:ed5e27ffaf3e470692d1e0496c029c24b69161896b75e691b8768c65b58446e5", size = 9981, upload-time = "2026-10-30T12:55:19.566Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/39/4cda65bfa4d4b0bcb4beb6fe611cd1155b9d5799ffd83d7d299363ca1369/mitol_django_digital_credentials-2023.12.19-py3-none-any.whl", hash = "sha256:db759adf706940e6134bf5cf5faf73bd3e922aeb620664bf27672ef627f6a48b", size = 16313, upload-time = "2023-12-19T17:53:25.523Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/24/3462a07f550188c0a0830fa33dc91f49d8af6bdaa2d89238840b1102d6ed/mitol_django_digital_credentials-2026.10.30-py3-none-any.whl", hash = "sha256:6b990fe208fbe5350e84c3df4db51aedec3b8421394eb70c1bd754fa1c3e5f8f", size = 16037, upload-time = "2026-10-30T12:55:18.449Z" },
 ]
 
 [[package]]
@@ -1956,7 +1958,7 @@ requires-dist = [
     { name = "ipython", specifier = ">=9.0.0,<10" },
     { name = "mitol-django-authentication", specifier = "==2026.10.30" },
     { name = "mitol-django-common", specifier = "==2026.10.29" },
-    { name = "mitol-django-digital-credentials", specifier = "==2023.12.19" },
+    { name = "mitol-django-digital-credentials", specifier = "==2026.10.30" },
     { name = "mitol-django-hubspot-api", specifier = "==2026.10.30" },
     { name = "mitol-django-mail", specifier = "==2026.10.30" },
     { name = "mitol-django-oauth-toolkit-extensions", specifier = "==2026.10.30" },
