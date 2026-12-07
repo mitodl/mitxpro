@@ -2797,47 +2797,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@posthog/browser-common@npm:^0.14.2":
-  version: 0.14.2
-  resolution: "@posthog/browser-common@npm:0.14.2"
+"@posthog/browser-common@npm:^0.15.6":
+  version: 0.15.6
+  resolution: "@posthog/browser-common@npm:0.15.6"
   dependencies:
-    "@posthog/core": ^1.69.2
-    "@posthog/types": ^1.427.2
-    dompurify: ^3.4.18
+    "@posthog/core": ^1.71.5
+    "@posthog/types": ^1.428.1
+    dompurify: ^3.5.0
+    fflate: ^0.4.8
     preact: ^10.29.3
-  checksum: 48efa864177f458c908b44eeab56e0f74a5b0a065f41c551b8824546d20b245b06b2182d1800196a56474a469e9db3ff331f41fce66be01a10119b72e2eb0996
+  checksum: 3856055ad19f8a72761ced6ad074ac3f198efd01e10aae3f9754520bce08bcdecb09f019e081799fac2a756dd2b1b10324223e014ab6b163dd5fb3d42c491227
   languageName: node
   linkType: hard
 
-"@posthog/core@npm:^1.69.2":
-  version: 1.69.2
-  resolution: "@posthog/core@npm:1.69.2"
+"@posthog/core@npm:^1.71.5":
+  version: 1.71.5
+  resolution: "@posthog/core@npm:1.71.5"
   dependencies:
-    "@posthog/types": ^1.427.0
-  checksum: 406807b3e951f0e5155cd7f47338001096c576073b8802bed60aa403c6fab23ef5eb04989b2d4e19d75cb90697d106eecfbffc7bce37b900e0241b6efd390b6f
+    "@posthog/types": ^1.428.1
+  checksum: b6bf6e2e20780288032ab27a738b3d2664c796ed6867ab76a4793e1dd6ee4eb6e6adfad16886fc02314b1eb4d3f8dbb1587aaf792a86df2f803d857605ecf5eb
   languageName: node
   linkType: hard
 
-"@posthog/core@npm:^1.69.3":
-  version: 1.69.3
-  resolution: "@posthog/core@npm:1.69.3"
-  dependencies:
-    "@posthog/types": ^1.428.0
-  checksum: 2287a4ddab39a8c6676f985983b9f5e8670a59239f0c3ab3ff452cc86f384915a9713e54b015a2dfe282828e0865af6c7f391afe45ab1f44cc9f50f7998e811e
-  languageName: node
-  linkType: hard
-
-"@posthog/types@npm:^1.427.0, @posthog/types@npm:^1.427.2":
-  version: 1.427.2
-  resolution: "@posthog/types@npm:1.427.2"
-  checksum: a58a24e31e8e533c56f24f28947e2849db36d932d31f750a7f5ca166c24a49a23fd2b3e7f9f641c31c84c9db4bfd38e2b5f7da00ee76b94fea698d80cc800d88
-  languageName: node
-  linkType: hard
-
-"@posthog/types@npm:^1.428.0":
-  version: 1.428.0
-  resolution: "@posthog/types@npm:1.428.0"
-  checksum: 3cfd3afff7a485dbf24952b141cf7b8f3b453016c7eb41240e7de0b25bd25aa5f804259f272b9b6feb38c719647efc55b09de95388f2fdd3aaaac2ec27124371
+"@posthog/types@npm:^1.428.1":
+  version: 1.428.1
+  resolution: "@posthog/types@npm:1.428.1"
+  checksum: 75c3441982dcced6b9b5b8fc312f4548366d4073bfb47393824b14f85116d01bab90a917f30b01c316d366f4b54ef0783c8541cc7f8aea0a762a8ee2a9c8bfea
   languageName: node
   linkType: hard
 
@@ -5481,15 +5466,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:^3.4.18":
-  version: 3.5.0
-  resolution: "dompurify@npm:3.5.0"
+"dompurify@npm:^3.5.0":
+  version: 3.5.1
+  resolution: "dompurify@npm:3.5.1"
   dependencies:
     "@types/trusted-types": ^2.0.7
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 9478584bd7b9bfb8cb3784d290043cc5212d7726683cd105d128626140685d365020c4f6dce0756771bc1b763f66cc410f34a0259191780c9d471eaa0127f919
+  checksum: 90a39d715b5b30dd160777c8c5801c6fdb7123c287c5db43fa9d7fab40a650cd2796c6db63293a9c98e4b8907d8886878e9d9dfee91288ffb94be5c0e76a8b94
   languageName: node
   linkType: hard
 
@@ -10713,14 +10698,14 @@ __metadata:
   linkType: hard
 
 "posthog-js@npm:^1.171.0":
-  version: 1.456.1
-  resolution: "posthog-js@npm:1.456.1"
+  version: 1.457.12
+  resolution: "posthog-js@npm:1.457.12"
   dependencies:
-    "@posthog/browser-common": ^0.14.2
-    "@posthog/core": ^1.69.3
-    "@posthog/types": ^1.428.0
+    "@posthog/browser-common": ^0.15.6
+    "@posthog/core": ^1.71.5
+    "@posthog/types": ^1.428.1
     core-js: ^3.49.0
-    dompurify: ^3.4.18
+    dompurify: ^3.5.0
     fflate: ^0.4.8
     preact: ^10.29.3
     query-selector-shadow-dom: ^1.0.1
@@ -10734,7 +10719,7 @@ __metadata:
       optional: true
     react:
       optional: true
-  checksum: bb17bc485d4a87fe608fe8600868795874d8549649b91ba384d33cada612618ff2e99c571d60c39f8c02551e4519239f324cf53597abe2b2da6d7aa082ee9405
+  checksum: 3f8724abfd4da7d183ba4f7bdd4aa97ca632dd5ce9b92700c754694961f73e186ada79853a6605c2669dd9376e3e5f11e27c0b778ceee2dd9590f3edda59f8b3
   languageName: node
   linkType: hard
 
