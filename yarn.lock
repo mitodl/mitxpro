@@ -4008,11 +4008,11 @@ __metadata:
   linkType: hard
 
 "autoprefixer@npm:^10.0.0":
-  version: 10.7.0
-  resolution: "autoprefixer@npm:10.7.0"
+  version: 10.7.1
+  resolution: "autoprefixer@npm:10.7.1"
   dependencies:
     browserslist: ^4.29.6
-    caniuse-lite: ^1.0.30001826
+    caniuse-lite: ^1.0.30001828
     fraction.js: ^5.3.4
     picocolors: ^1.1.1
     postcss-value-parser: ^4.2.0
@@ -4020,7 +4020,7 @@ __metadata:
     postcss: ^8.1.0
   bin:
     autoprefixer: bin/autoprefixer
-  checksum: 20e74cbcea3922a5c51b6ad86d99eba3d19988c7f9e62b699e39f847e92b26d02598ba320069df9c9cebea620bf49153e159ac80a1bc8f368498ef0b1a0d3034
+  checksum: cae6bfbaa0d36dc356ab45c17047004c6c603862b9026b494b11305b947e95aabde939b9eca7ae22a07160f36fce95146b5769252de7fcf6560e6f6d9cc16d63
   languageName: node
   linkType: hard
 
@@ -4513,6 +4513,13 @@ __metadata:
   version: 1.0.30001828
   resolution: "caniuse-lite@npm:1.0.30001828"
   checksum: 2ef06e367ce2a1de6e40f1f63421ed7bae571f897addcb801433ff131d1507c9be634fa49498bdba912847f68d2e8cedbb6ce001d8e7b5653d3b6661cf2ed5ff
+  languageName: node
+  linkType: hard
+
+"caniuse-lite@npm:^1.0.30001828":
+  version: 1.0.30001830
+  resolution: "caniuse-lite@npm:1.0.30001830"
+  checksum: 8b0b884f12103fe37fc71736fae11cc7bd755b68bb2cbba8109914a03df5cbbd559eae481758a92e8fce5594608afccdcb055a40d38323a8f8cf90b0a2dc1a18
   languageName: node
   linkType: hard
 
