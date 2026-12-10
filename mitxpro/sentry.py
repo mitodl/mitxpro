@@ -1,6 +1,7 @@
 """Sentry setup and configuration"""
 
 import re
+from urllib.parse import urlsplit
 
 import sentry_sdk
 from celery.exceptions import WorkerLostError
@@ -68,6 +69,34 @@ def _scrub_node(node):
     return node
 
 
+# max_request_body_size="small" still attaches request bodies up to 1,000 bytes,
+# and these carry the buyer's billing name, email and address. CyberSource posts
+# every receipt (B2C and B2B) to this endpoint, and failed signature checks log an
+# ERROR there. Frame locals carry the same payload whatever the body size.
+SCRUBBED_REQUEST_BODY_PATHS = frozenset({"/api/order_fulfillment/"})
+
+
+def scrub_request_body(event):
+    """Drop the request body and frame locals from events on SCRUBBED_REQUEST_BODY_PATHS.
+
+    Matches on the route-based transaction name, which the Django integration
+    sets in the same hook that registers the processor attaching request.data
+    (read from DRF's parsed body). request.url is a fallback in case
+    transaction_style changes and the transaction is no longer the route.
+    """
+    request = event.get("request")
+    if request and (
+        event.get("transaction") in SCRUBBED_REQUEST_BODY_PATHS
+        or urlsplit(request.get("url") or "").path in SCRUBBED_REQUEST_BODY_PATHS
+    ):
+        request.pop("data", None)
+        # Frame locals carry the same payload, e.g. fulfill_order's request_data
+        for exc in (event.get("exception") or {}).get("values") or []:
+            for frame in (exc.get("stacktrace") or {}).get("frames") or []:
+                frame.pop("vars", None)
+    return event
+
+
 def before_send(event, hint):
     """
     Filter or transform events before they're sent to Sentry
@@ -84,7 +113,7 @@ def before_send(event, hint):
         if isinstance(exc_value, SHUTDOWN_ERRORS):
             # so we don't want to report expected shutdown errors to sentry
             return None
-    return scrub_pg_details(event)
+    return scrub_pg_details(scrub_request_body(event))
 
 
 def init_sentry(*, dsn, environment, version, log_level, heroku_app_name):

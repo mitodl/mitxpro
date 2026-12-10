@@ -276,3 +276,7 @@ def test_send_message_failure(mocker):
 
     assert sendmail.call_count == len(users)
     assert patched_logger.exception.call_count == len(users)
+    # Recipient addresses must not reach the logs (or Sentry, via log params)
+    for call in patched_logger.exception.call_args_list:
+        for user in users:
+            assert user.email not in repr(call)
