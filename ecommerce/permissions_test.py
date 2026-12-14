@@ -3,6 +3,7 @@ Tests for ecommerce permissions
 """
 
 import pytest
+from django.core.exceptions import ImproperlyConfigured
 
 from ecommerce.api import generate_cybersource_sa_signature
 from ecommerce.permissions import IsSignedByCyberSource
@@ -84,21 +85,22 @@ def test_non_object_body_rejected(settings, mocker, data):
 
 
 @pytest.mark.parametrize(
-    "key,error",
+    "key",
     [
-        (None, AttributeError),
+        None,
+        "",
         # What Python makes of a non-UTF-8 byte in an environment variable
-        ("abc\udcff", UnicodeEncodeError),
+        "abc\udcff",
     ],
 )
-def test_misconfigured_security_key_raises(settings, mocker, key, error):
+def test_misconfigured_security_key_raises(settings, mocker, key):
     """
-    An unset or unencodable CYBERSOURCE_SECURITY_KEY is a server misconfiguration,
-    so it should raise rather than reject every receipt as forged. The exception
-    types are incidental; the point is that the check doesn't return False.
+    An unset, blank or unencodable CYBERSOURCE_SECURITY_KEY is a server
+    misconfiguration, so it should raise rather than reject every receipt as
+    forged (or, if blank, accept forged ones)
     """
     settings.CYBERSOURCE_SECURITY_KEY = key
     payload = {"a": "b", "signed_field_names": "a,signed_field_names", "signature": "x"}
     request = mocker.MagicMock(data=payload)
-    with pytest.raises(error):
+    with pytest.raises(ImproperlyConfigured):
         IsSignedByCyberSource().has_permission(request, mocker.MagicMock())

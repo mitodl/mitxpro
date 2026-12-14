@@ -5,6 +5,7 @@ import logging
 from collections.abc import Mapping
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from rest_framework.permissions import BasePermission
 
 from ecommerce.api import generate_cybersource_sa_signature
@@ -22,9 +23,20 @@ class IsSignedByCyberSource(BasePermission):
         """
         Returns true if request params are signed by CyberSource
         """
-        # Fail loudly on a misconfigured key (unset, or not UTF-8 encodable) before
-        # the try below turns encoding errors from the payload into a failed check
-        settings.CYBERSOURCE_SECURITY_KEY.encode("utf-8")
+        # Fail loudly on a misconfigured key before the try below turns encoding
+        # errors from the payload into a failed check. A blank key must not pass:
+        # anyone can sign a forged receipt with an empty HMAC key.
+        key = settings.CYBERSOURCE_SECURITY_KEY
+        try:
+            key_bytes = key.encode("utf-8") if isinstance(key, str) else b""
+        except UnicodeEncodeError:
+            key_bytes = b""
+        if not key_bytes:
+            msg = (
+                "CYBERSOURCE_SECURITY_KEY must be a non-empty string that can be "
+                "UTF-8 encoded"
+            )
+            raise ImproperlyConfigured(msg)
         # A JSON body need not be an object; CyberSource always posts form data
         data = request.data if isinstance(request.data, Mapping) else {}
         supplied_signature = data.get("signature")
