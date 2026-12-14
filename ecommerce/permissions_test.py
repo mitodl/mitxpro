@@ -104,3 +104,19 @@ def test_misconfigured_security_key_raises(settings, mocker, key):
     request = mocker.MagicMock(data=payload)
     with pytest.raises(ImproperlyConfigured):
         IsSignedByCyberSource().has_permission(request, mocker.MagicMock())
+
+
+def test_unexpected_signature_error_propagates(settings, mocker):
+    """
+    Only the expected payload errors count as a failed check. Anything else
+    from the signature generator is a bug and should raise, not become a 403.
+    """
+    settings.CYBERSOURCE_SECURITY_KEY = "fake"
+    mocker.patch(
+        "ecommerce.permissions.generate_cybersource_sa_signature",
+        side_effect=RuntimeError("boom"),
+    )
+    payload = {"a": "b", "signed_field_names": "a,signed_field_names", "signature": "x"}
+    request = mocker.MagicMock(data=payload)
+    with pytest.raises(RuntimeError):
+        IsSignedByCyberSource().has_permission(request, mocker.MagicMock())

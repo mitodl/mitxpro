@@ -1,5 +1,6 @@
 """API tests"""
 
+import logging
 from email.utils import formataddr
 
 import pytest
@@ -251,11 +252,16 @@ def test_send_message(mailoutbox):
         assert message.to in messages_to
 
 
-def test_send_message_failure(mocker):
-    """Tests that send_messages logs all exceptions"""
-    sendmail = mocker.patch("mail.api.AnymailMessage.send", side_effect=ConnectionError)
-    patched_logger = mocker.patch("mail.api.log")
+def test_send_message_failure(mocker, caplog):
+    """
+    send_messages logs each failure without the recipient address, even when
+    the backend's exception message contains it
+    """
     users = UserFactory.create_batch(2)
+    sendmail = mocker.patch(
+        "mail.api.AnymailMessage.send",
+        side_effect=ValueError(f"Invalid email address '{users[0].email}'"),
+    )
 
     messages = list(
         messages_for_recipients(
@@ -272,11 +278,17 @@ def test_send_message_failure(mocker):
         )
     )
 
-    send_messages(messages)
+    with caplog.at_level(logging.ERROR):
+        send_messages(messages)
 
     assert sendmail.call_count == len(users)
-    assert patched_logger.exception.call_count == len(users)
-    # Recipient addresses must not reach the logs (or Sentry, via log params)
-    for call in patched_logger.exception.call_args_list:
-        for user in users:
-            assert user.email not in repr(call)
+    records = [r for r in caplog.records if r.pathname.endswith("mail/api.py")]
+    assert [r.getMessage() for r in records] == [
+        f"Error sending email '{msg.subject}' to 1 recipient(s): ValueError"
+        for msg in messages
+    ]
+    # The exception isn't attached, so its message can't carry the address
+    # into Sentry
+    assert all(r.exc_info is None for r in records)
+    for user in users:
+        assert user.email not in caplog.text
