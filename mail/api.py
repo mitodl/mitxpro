@@ -286,8 +286,16 @@ def send_messages(messages):
     for msg in messages:
         try:
             msg.send()
-        except:  # noqa: E722
-            log.exception("Error sending email '%s' to %s", msg.subject, msg.to)
+        except Exception as exc:  # noqa: BLE001
+            # This reaches Sentry, so log the recipient count and the exception
+            # type only: backend errors such as anymail's AnymailInvalidAddress
+            # put the recipient address in the exception message
+            log.error(  # noqa: TRY400
+                "Error sending email '%s' to %d recipient(s): %s",
+                msg.subject,
+                len(msg.to),
+                type(exc).__name__,
+            )
 
 
 def send_message(message):

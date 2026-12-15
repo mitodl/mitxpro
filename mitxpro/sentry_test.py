@@ -5,13 +5,24 @@ import logging
 
 import pytest
 import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.transport import Transport
 
+from django.test import Client
+
+from b2b_ecommerce.constants import (
+    REFERENCE_NUMBER_PREFIX as B2B_REFERENCE_NUMBER_PREFIX,
+)
+from ecommerce.api import generate_cybersource_sa_signature
+from ecommerce.constants import (
+    REFERENCE_NUMBER_PREFIX as B2C_REFERENCE_NUMBER_PREFIX,
+)
 from mitxpro.sentry import (
     before_send,
     scrub_pg_detail,
     scrub_pg_details,
+    scrub_request_body,
 )
 
 # A real MITXONLINE-6PK exception value, with the learner identifiers replaced.
@@ -195,4 +206,83 @@ def test_real_sdk_scrubs_params_and_local_variables(sentry_transport):
 
     assert len(sentry_transport.events) == 2
     for event in sentry_transport.events:
+        assert "learner@example.invalid" not in json.dumps(event)
+
+
+@pytest.mark.parametrize(
+    "url,transaction,scrubbed",
+    [
+        ("https://xpro.example/api/order_fulfillment/", None, True),
+        (None, "/api/order_fulfillment/", True),
+        ("https://xpro.example/api/checkout/", "/api/checkout/", False),
+        (None, None, False),
+    ],
+)
+def test_scrub_request_body(url, transaction, scrubbed):
+    """Only the order fulfillment endpoint loses its request body."""
+    event = {
+        "transaction": transaction,
+        "request": {"url": url, "method": "POST", "data": {"email": "x"}},
+    }
+    scrub_request_body(event)
+    assert ("data" not in event["request"]) is scrubbed
+    assert event["request"]["method"] == "POST"
+
+
+def test_scrub_request_body_without_request():
+    """Events outside a request are left alone."""
+    assert scrub_request_body({"message": "hi"}) == {"message": "hi"}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "signed,prefix",
+    [
+        (False, B2C_REFERENCE_NUMBER_PREFIX),
+        (True, B2C_REFERENCE_NUMBER_PREFIX),
+        (True, B2B_REFERENCE_NUMBER_PREFIX),
+    ],
+)
+def test_order_fulfillment_billing_details_not_sent_to_sentry(settings, signed, prefix):
+    """
+    No billing details reach Sentry from /api/order_fulfillment/: not from a failed
+    signature check, and not from request.data or frame locals when a correctly
+    signed receipt fails inside fulfill_order or fulfill_b2b_order (here, an
+    unknown order).
+    """
+    settings.CYBERSOURCE_SECURITY_KEY = "fake"
+    payload = {
+        "decision": "ACCEPT",
+        "req_reference_number": f"{prefix}{settings.ENVIRONMENT}-999999",
+        "req_bill_to_email": "learner@example.invalid",
+        "signed_field_names": "decision,req_reference_number,req_bill_to_email,signed_field_names",
+    }
+    payload["signature"] = (
+        generate_cybersource_sa_signature(payload) if signed else "not-a-real-signature"
+    )
+    transport = FakeTransport()
+    sentry_sdk.init(
+        dsn="https://k@o0.ingest.sentry.io/0",
+        transport=transport,
+        before_send=before_send,
+        default_integrations=False,
+        max_request_body_size="small",
+        integrations=[
+            DjangoIntegration(),
+            LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
+        ],
+    )
+    try:
+        resp = Client(raise_request_exception=False).post(
+            "/api/order_fulfillment/", payload
+        )
+        sentry_sdk.flush()
+    finally:
+        sentry_sdk.get_global_scope().set_client(None)
+
+    assert resp.status_code == (500 if signed else 403)
+    assert transport.events
+    if signed:
+        assert any("exception" in event for event in transport.events)
+    for event in transport.events:
         assert "learner@example.invalid" not in json.dumps(event)
