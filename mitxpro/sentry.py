@@ -71,9 +71,14 @@ def _scrub_node(node):
 
 # max_request_body_size="small" still attaches request bodies up to 1,000 bytes,
 # and these carry the buyer's billing name, email and address. CyberSource posts
-# every receipt (B2C and B2B) to this endpoint, and failed signature checks log an
-# ERROR there. Frame locals carry the same payload whatever the body size.
-SCRUBBED_REQUEST_BODY_PATHS = frozenset({"/api/order_fulfillment/"})
+# every receipt (B2C and B2B) to /api/order_fulfillment/, and Stripe posts every
+# checkout.session event (customer_details) to /api/checkout/stripe-webhook/.
+# Failed signature checks log an ERROR on both. Frame locals carry the same
+# payload whatever the body size: the views' parsed event, and ol-django's raw
+# request body when it validates the Stripe signature.
+SCRUBBED_REQUEST_BODY_PATHS = frozenset(
+    {"/api/order_fulfillment/", "/api/checkout/stripe-webhook/"}
+)
 
 
 def scrub_request_body(event):
