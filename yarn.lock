@@ -4175,21 +4175,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bcp-47-match@npm:^2.0.3":
-  version: 2.0.3
-  resolution: "bcp-47-match@npm:2.0.3"
-  checksum: b36d34a035f1329aeef1db4ebbb0d8d7d6db1e7db920711cdb8ec4948a276b5e75ff84bc007cb0ba71d40c8470d463e5f36486ba48427e72c15c5189ce9c6577
+"bcp-47-match@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "bcp-47-match@npm:3.0.0"
+  checksum: 4d2ff87b774fc805b5f7c033b148c95da6e6099ac983610a9a5dc14cdb0dedc6343958a0daec2985509d560b2038b06f4e2bde0e689e7f0ebbdad643a59e700d
   languageName: node
   linkType: hard
 
-"bcp-47@npm:^2.1.2":
-  version: 2.1.2
-  resolution: "bcp-47@npm:2.1.2"
+"bcp-47@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "bcp-47@npm:3.0.1"
   dependencies:
     is-alphabetical: ^2.0.0
     is-alphanumerical: ^2.0.0
     is-decimal: ^2.0.0
-  checksum: 2870e27fe82a9c0e8dd31e980757b4359008511befb29836a9e57da517876aaa5c91b2f00c073e2ecdf81f57759050e661e97f6fe4bf5a428a3f1beef720d081
+  checksum: 6654174e50130bb4472ab4d5aee02d7553a0012c9d8c6d771b6807489cba4c79a6f08014b0dee3289d16479676a808fd3d8892d6840d3cb4854cc5e49ddd967c
   languageName: node
   linkType: hard
 
@@ -4596,6 +4596,13 @@ __metadata:
   version: 1.2.4
   resolution: "character-entities@npm:1.2.4"
   checksum: e1545716571ead57beac008433c1ff69517cd8ca5b336889321c5b8ff4a99c29b65589a701e9c086cda8a5e346a67295e2684f6c7ea96819fe85cbf49bf8686d
+  languageName: node
+  linkType: hard
+
+"character-entities@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "character-entities@npm:2.0.2"
+  checksum: cf1643814023697f725e47328fcec17923b8f1799102a8a79c1514e894815651794a2bffd84bb1b3a4b124b050154e4529ed6e81f7c8068a734aecf07a6d3def
   languageName: node
   linkType: hard
 
@@ -8571,33 +8578,34 @@ __metadata:
   linkType: hard
 
 "jsdom@npm:^31.0.0":
-  version: 31.0.1
-  resolution: "jsdom@npm:31.0.1"
+  version: 31.3.0
+  resolution: "jsdom@npm:31.3.0"
   dependencies:
     "@exodus/bytes": ^1.16.0
-    bcp-47: ^2.1.2
-    bcp-47-match: ^2.0.3
+    bcp-47: ^3.0.1
+    bcp-47-match: ^3.0.0
+    character-entities: ^2.0.2
     data-urls: ^8.0.0
     decimal.js: ^10.6.0
     html-encoding-sniffer: ^7.0.0
     is-potential-custom-element-name: ^1.0.1
-    lru-cache: ^11.5.3
-    parse5: ^8.1.0
-    parse5-parser-stream: ^8.1.0
+    lru-cache: ^11.6.0
+    parse5: ^8.1.1
+    parse5-parser-stream: ^8.1.1
     saxes: ^6.0.0
-    tough-cookie: ^6.0.2
-    undici: ^8.12.3
+    tough-cookie: ^6.1.1
+    undici: ^8.14.1
     w3c-xmlserializer: ^6.0.0
     webidl-conversions: ^8.0.1
     whatwg-mimetype: ^5.0.0
-    whatwg-url: ^17.3.0
+    whatwg-url: ^17.3.2
     xml-name-validator: ^5.0.0
   peerDependencies:
     "@napi-rs/canvas": ^1.0.13
   peerDependenciesMeta:
     "@napi-rs/canvas":
       optional: true
-  checksum: cc561110a949fbedd78b16f480a2fcf1ef9913e30620dd52c41b62d907f1dbfc6d62d78201c578cec43a42a70838ba743fac3cb284c9ac98161ce9d6970168a1
+  checksum: 19aef89cc6ba13a6db2f17f85a9ba2787c94d7c98c32db8a8ced129b50e02f5036c7e6a7a8bb3a5057fb5f210fef945c58d464b89d3a6bc14f62d263a4819143
   languageName: node
   linkType: hard
 
@@ -9069,10 +9077,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lru-cache@npm:^11.5.3":
-  version: 11.5.4
-  resolution: "lru-cache@npm:11.5.4"
-  checksum: 9027596c1668cc45bf59385006d727b8a00a2043f19e4c9950ae906ff2fa5145353cb251412bbb6d480deeb8ab52b6cbd697d34e1678a4631ba27e72ae16d9cd
+"lru-cache@npm:^11.6.0":
+  version: 11.6.0
+  resolution: "lru-cache@npm:11.6.0"
+  checksum: 442fb473e1b16ec612bfd173695fafef38b5346668179fc9dbf127ee88cc5ab316527d0a27ab3345f42cabeac6ea24d2116b0be0e3e3db8938aa179b9c9ec2ac
   languageName: node
   linkType: hard
 
@@ -10345,7 +10353,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"parse5-parser-stream@npm:^8.1.0":
+"parse5-parser-stream@npm:^8.1.1":
   version: 8.1.1
   resolution: "parse5-parser-stream@npm:8.1.1"
   dependencies:
@@ -10363,7 +10371,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"parse5@npm:^8.1.0, parse5@npm:^8.1.1":
+"parse5@npm:^8.1.1":
   version: 8.1.1
   resolution: "parse5@npm:8.1.1"
   dependencies:
@@ -13253,12 +13261,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tough-cookie@npm:^6.0.2":
-  version: 6.1.0
-  resolution: "tough-cookie@npm:6.1.0"
+"tough-cookie@npm:^6.1.1":
+  version: 6.1.1
+  resolution: "tough-cookie@npm:6.1.1"
   dependencies:
     tldts: ^7.0.5
-  checksum: 286731ee1fc4059eec51183731eabc2417ad5493f2a7c08d2f53405feb128f50e4b35e50f68380df36aaa8deb73b8aedac11cf8063540eef9b6ce5b49145900d
+  checksum: 2fd8cca8e7c6dcdc17f452b8df55104767f239fc3ff9d73e4fcc414f935c368c7be7ff611cdd1cc674b837ad0f1acd975cefb58efab982538299e73feb988813
   languageName: node
   linkType: hard
 
@@ -13537,10 +13545,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:^8.12.3":
-  version: 8.14.0
-  resolution: "undici@npm:8.14.0"
-  checksum: 430032cf3394fe6ffcc5126e3006e5f17b2a9452e8e72f719c35346c907eae7b486b262ef319506a621bf27cead7f27e9fabab8f2691f573b77d33f227a42e91
+"undici@npm:^8.14.1":
+  version: 8.14.1
+  resolution: "undici@npm:8.14.1"
+  checksum: bb1e337d1a1e7a6ddf7ffc3a186b80650fd9868f3e92727cdea2beb6cc2f8052b4dbe834ed2054931af3321d6bceaf38ad5103236806893ab99d09cef11a4e1a
   languageName: node
   linkType: hard
 
@@ -14077,7 +14085,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"whatwg-url@npm:^17.1.2, whatwg-url@npm:^17.3.0":
+"whatwg-url@npm:^17.1.2":
   version: 17.3.0
   resolution: "whatwg-url@npm:17.3.0"
   dependencies:
@@ -14085,6 +14093,17 @@ __metadata:
     tr46: ^7.0.0
     webidl-conversions: ^8.0.1
   checksum: c07275a65af934f487f9a1e32eeefdef78f39d448264add202bcae56407a234b31590fc69fa11f5419d39b520c13f8813d3c8e038fbe99d455e9a8efe9cd2a7e
+  languageName: node
+  linkType: hard
+
+"whatwg-url@npm:^17.3.2":
+  version: 17.3.2
+  resolution: "whatwg-url@npm:17.3.2"
+  dependencies:
+    "@exodus/bytes": ^1.16.0
+    tr46: ^7.0.0
+    webidl-conversions: ^8.0.1
+  checksum: f2454b8abab55da96bbf2d4b9188a53bcc207de2ef204398c21cac6a3b0a38877191ac2cbdfc61a0e03059712286a90972e94d09d6cc5a3536edc64e7be0e40a
   languageName: node
   linkType: hard
 
