@@ -52,7 +52,6 @@ module.exports = {
     include: [
       path.resolve(__dirname, "static/js"),
       path.resolve(__dirname, "node_modules/query-string"),
-      path.resolve(__dirname, "node_modules/strict-uri-encode"),
     ],
     loader: "babel-loader",
     options: {
