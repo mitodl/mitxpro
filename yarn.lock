@@ -7471,9 +7471,9 @@ __metadata:
   linkType: hard
 
 "hls.js@npm:^1.0.0":
-  version: 1.7.4
-  resolution: "hls.js@npm:1.7.4"
-  checksum: ebe3d10f5010d734e8d0f25e0608565f1a8b13b75edbfef91dddd2b34f4cb99bc70a5def122f12ca81226a8234bd8ecb74cf59d5294414080eea0981088b7242
+  version: 1.7.5
+  resolution: "hls.js@npm:1.7.5"
+  checksum: 68457d3a8aed395e264c7e8a951f4e1cf82d74e7e683d642bfea306747c753144ed5224003ef22f0df42e59de743009654d30961cf3b2d16b4e8d61ff15dd94a
   languageName: node
   linkType: hard
 
