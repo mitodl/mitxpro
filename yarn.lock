@@ -1851,10 +1851,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@date-fns/tz@npm:^1.4.1":
-  version: 1.4.1
-  resolution: "@date-fns/tz@npm:1.4.1"
-  checksum: eceefcd68d3fc4f2fa07bdea5a22b05b0075850434cdcc765cea78995bb60cfe72d63c50e925188a1841af8d0a76a16d7d4f139d57d1c16ee03b30b2017a8d2d
+"@date-fns/tz@npm:^1.5.0":
+  version: 1.5.0
+  resolution: "@date-fns/tz@npm:1.5.0"
+  checksum: c202d96d18490b46f2caa79decaa3092a9e266816d01618c8450b59d52d75948258c53fcad0093021050edaf7dae65fea83602dc4f72c243c9e560e756cd7b8f
   languageName: node
   linkType: hard
 
@@ -11037,10 +11037,10 @@ __metadata:
   linkType: hard
 
 "react-day-picker@npm:^10.0.0":
-  version: 10.0.2
-  resolution: "react-day-picker@npm:10.0.2"
+  version: 10.0.3
+  resolution: "react-day-picker@npm:10.0.3"
   dependencies:
-    "@date-fns/tz": ^1.4.1
+    "@date-fns/tz": ^1.5.0
     date-fns: ^4.1.0
   peerDependencies:
     "@types/react": ">=16.8.0"
@@ -11048,7 +11048,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: b667e4d1cd89b177b70ce6730b6d446e27dbc0cac2bb92848b911d34b4d932be3cdcb3d301954ef04d9976c9146df5d62bdc8ce544f92543510bf0d6e62f6bf3
+  checksum: 1ebfdbb25fe5de1803b5c95c63aaec97b47e825f0add869ff1b71baab1821e3ba1171721dcf14397aae76e7a312dcb262ef70fe0be1a520d648a5930b3fc3bb5
   languageName: node
   linkType: hard
 
