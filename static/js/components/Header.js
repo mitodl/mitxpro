@@ -35,10 +35,12 @@ const Header = ({
     // project is shared with other MIT applications that identify by their
     // own (Keycloak) global ids, and xpro's integer user ids would otherwise
     // collide with them.
-    posthog.identify(`xpro:${currentUser.id}`, {
-      environment: SETTINGS.environment,
-      user_id: currentUser.id,
-    });
+    if (SETTINGS.posthog_api_host && SETTINGS.posthog_api_token) {
+      posthog.identify(`xpro:${currentUser.id}`, {
+        environment: SETTINGS.environment,
+        user_id: currentUser.id,
+      });
+    }
   } else {
     Sentry.setUser(null);
   }
