@@ -122,7 +122,7 @@
     "yup": "^1.0.0"
   },
   "engines": {
-    "node": "24.22.3"
+    "node": "26.15.0"
   },
   "scripts": {
     "postinstall": "./webpack_if_prod.sh",
