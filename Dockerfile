@@ -31,6 +31,7 @@ RUN --mount=type=cache,target=/opt/uv-cache,uid=1000,gid=1000 \
 
 # ─── Node / frontend asset build ─────────────────────────────────────────────
 FROM node:26-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS node_builder
+RUN npm install --global yarn@1.22.22
 COPY . /src
 WORKDIR /src
 ENV NODE_ENV=production
