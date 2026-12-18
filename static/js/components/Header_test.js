@@ -14,7 +14,11 @@ describe("Header component", () => {
   beforeEach(() => {
     sandbox = sinon.createSandbox();
     identifyStub = sandbox.stub(posthog, "identify");
-    global.SETTINGS = { environment: "test" };
+    global.SETTINGS = {
+      environment: "test",
+      posthog_api_host: "https://posthog.example.com",
+      posthog_api_token: "phc_test",
+    };
   });
 
   afterEach(() => {
@@ -45,6 +49,14 @@ describe("Header component", () => {
 
   it("does not identify an anonymous user", () => {
     render(makeAnonymousUser());
+
+    sinon.assert.notCalled(identifyStub);
+  });
+
+  it("does not identify the user when PostHog is not configured", () => {
+    global.SETTINGS.posthog_api_token = "";
+
+    render(makeUser());
 
     sinon.assert.notCalled(identifyStub);
   });
