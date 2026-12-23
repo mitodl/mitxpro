@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2026.12.7.1] - 2026-12-07
+
+### Changes
+
+- **chore(deps): update dependency @sentry/browser to v11.21.0** (#4279) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency celery-redbeat to v2.4.2** (#4269) by 29139614+renovate[bot]@users.noreply.github.com
+- **Always sync external course duration and weeks from the API** (#4274) by asad.ali@arbisoft.com
+- **Add Optibot configuration** (#4275) by tmacey@mit.edu
+- **fix: drop url-join and use absolute route paths directly** (#4255) by 88967643+Anas12091101@users.noreply.github.com
+- **Fix Emeritus learning outcomes parsing and limit More Dates to two runs for Emeritus courses** (#4259) by asad.ali@arbisoft.com
+
 ## [2026.12.1.1] - 2026-12-01
 
 ### Changes
