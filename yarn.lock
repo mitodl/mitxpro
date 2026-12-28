@@ -11653,9 +11653,9 @@ __metadata:
   linkType: hard
 
 "reselect@npm:^5.0.0":
-  version: 5.3.0
-  resolution: "reselect@npm:5.3.0"
-  checksum: ebe24b04f118302858e6e3086ec5200b27bc190b55fc1499feb8aecd8ddd0e75aeb0e744babc185d42252695846edaf5add0b3bb60aae7091afbbf04ccbbaf5d
+  version: 5.4.0
+  resolution: "reselect@npm:5.4.0"
+  checksum: 7714338e6b33f13122c2e41bb57ab2100fcbdb67f1a9ce3fb53974941665e300d16d949d8a3398fb345474e116ca5f1cd0726cb911af0eabce00a41e7fbb5da9
   languageName: node
   linkType: hard
 
