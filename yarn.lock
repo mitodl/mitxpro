@@ -2826,28 +2826,28 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/browser-utils@npm:11.27.0":
-  version: 11.27.0
-  resolution: "@sentry/browser-utils@npm:11.27.0"
+"@sentry/browser-utils@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/browser-utils@npm:11.29.0"
   dependencies:
     "@sentry/conventions": ^0.38.0
-    "@sentry/core": 11.27.0
+    "@sentry/core": 11.29.0
     web-vitals: ^6.2.3
-  checksum: f939d8f460bb53e479bf9bd7f06d661d84731a578f4b9684cc5f567694707c8d5040df80460e784742dc653913e5e22d068f8e9b165526e6f7291cd7e592a3e4
+  checksum: 1039134e3482c138917547a25f899882c6be230e231f111f24935763161c2c724ad7ec979c4e7b06ca35a10da7af10f6bad01d8c41bc9477ff703d4c61003d91
   languageName: node
   linkType: hard
 
 "@sentry/browser@npm:^11.0.0":
-  version: 11.27.0
-  resolution: "@sentry/browser@npm:11.27.0"
+  version: 11.29.0
+  resolution: "@sentry/browser@npm:11.29.0"
   dependencies:
-    "@sentry/browser-utils": 11.27.0
+    "@sentry/browser-utils": 11.29.0
     "@sentry/conventions": ^0.38.0
-    "@sentry/core": 11.27.0
-    "@sentry/feedback": 11.27.0
-    "@sentry/replay": 11.27.0
-    "@sentry/replay-canvas": 11.27.0
-  checksum: d05f8ff61c4231015561752d095cfe440baa9b66adb549933c87d5664b36858d6efd5017fec0cb9c87a9fe662fc2d445c59c39e526778a970fcec7f00393af2f
+    "@sentry/core": 11.29.0
+    "@sentry/feedback": 11.29.0
+    "@sentry/replay": 11.29.0
+    "@sentry/replay-canvas": 11.29.0
+  checksum: f223970c5c519aaf3f9ba896987ebbe3163ec824899b4b45cf6a1cd3d85be8c9c53520f96d67caf1bca67e979589767b703c280b6b03de0c13d01e468eb6fcec
   languageName: node
   linkType: hard
 
@@ -2858,42 +2858,42 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/core@npm:11.27.0":
-  version: 11.27.0
-  resolution: "@sentry/core@npm:11.27.0"
+"@sentry/core@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/core@npm:11.29.0"
   dependencies:
     "@sentry/conventions": ^0.38.0
-  checksum: cd3d647695356bb7feff7bf26a555b300f97ef17e30771c44c79d753ab77d36a42ffbc62a76478ee98eaa60817406adb1d71d452e257140195611c5a1cf7a151
+  checksum: 7bd0b3a1643474da510fdf199278bda9a62ad426eeed277bd40b240fd26e987a51c66124d2fb097d11457aa78e346c540efef9580011c0834303684fa1539de0
   languageName: node
   linkType: hard
 
-"@sentry/feedback@npm:11.27.0":
-  version: 11.27.0
-  resolution: "@sentry/feedback@npm:11.27.0"
+"@sentry/feedback@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/feedback@npm:11.29.0"
   dependencies:
-    "@sentry/core": 11.27.0
-  checksum: 795e5c6ac0949f0251b7abb9c1f404e3aa324aedd626dfc499469b6e0a2ecaba34328a9bb976b0a8f09c4b182bbd1ee28fded1a65bf219a8f58b17e9f5ef1ed2
+    "@sentry/core": 11.29.0
+  checksum: c28df3afaaedd6ed7cfee61e21254fbb09febfe697ee4c2725390c926ac0f1f055d0157261561d0bb0bc433a54b1b277b9b6aaf283bedb9c5a4d5ad92d2e4fe2
   languageName: node
   linkType: hard
 
-"@sentry/replay-canvas@npm:11.27.0":
-  version: 11.27.0
-  resolution: "@sentry/replay-canvas@npm:11.27.0"
+"@sentry/replay-canvas@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/replay-canvas@npm:11.29.0"
   dependencies:
-    "@sentry/browser-utils": 11.27.0
-    "@sentry/core": 11.27.0
-    "@sentry/replay": 11.27.0
-  checksum: 4ec12ce07d5338c72fe900475e9b67a626eb2c55fc2f48d5d5d173a185d00fe88237f1a34fa4929a31557b32e53b96cbab2f1f2aead1b24c386ccb9c12afc19a
+    "@sentry/browser-utils": 11.29.0
+    "@sentry/core": 11.29.0
+    "@sentry/replay": 11.29.0
+  checksum: 1661487ba11cfae5e82785cbf010675b7984417289703b553b76fa072d52763326022d99465131954e4fc3d37f2cde667cbe106e1e9c6cee5a5eb6a3e3f99bc7
   languageName: node
   linkType: hard
 
-"@sentry/replay@npm:11.27.0":
-  version: 11.27.0
-  resolution: "@sentry/replay@npm:11.27.0"
+"@sentry/replay@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/replay@npm:11.29.0"
   dependencies:
-    "@sentry/browser-utils": 11.27.0
-    "@sentry/core": 11.27.0
-  checksum: 6578cff35ac9d8c5be5c40f0e8bb15738d68613fbfc1fc9e846d12c76124f86d20cc0e7fd1a5eda21edcc9f2479dd886fda4cd3f7bf283fce3998c72faa76dde
+    "@sentry/browser-utils": 11.29.0
+    "@sentry/core": 11.29.0
+  checksum: dda9a7744d197e1225231dc8dc67f4f505ceaa7bbf34376de3b54669dc4372349e8d66e4d02b5950de51b68d8410f877100dd1be661dced9e753d763258396a6
   languageName: node
   linkType: hard
 
