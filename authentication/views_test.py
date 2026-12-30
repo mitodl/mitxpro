@@ -7,11 +7,14 @@ from unittest.mock import MagicMock, patch
 import factory
 import pytest
 from django.contrib.auth import get_user, get_user_model
+from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.db import transaction
 from django.conf import settings
 from django.test import Client, override_settings
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from faker import Faker
 from hypothesis import Verbosity
 from hypothesis import settings as hypothesis_settings
@@ -1313,3 +1316,58 @@ def test_register_confirm_crafted_link_requires_confirmation(
     # the registration did not move past email verification
     assert Partial.objects.get(token=partial_token).next_step == next_step
     assert User.objects.filter(email=NEW_EMAIL).exists() is False
+
+
+@pytest.mark.parametrize(
+    ("new_password", "expected_status"),
+    [
+        ("short12", status.HTTP_400_BAD_REQUEST),
+        ("longer12", status.HTTP_204_NO_CONTENT),
+    ],
+)
+def test_password_reset_confirm_minimum_length(new_password, expected_status):
+    """Resetting to a password too short to sign in with is rejected"""
+    user = _create_email_user()
+
+    response = Client().post(
+        reverse("password-reset-confirm-api"),
+        {
+            "uid": urlsafe_base64_encode(force_bytes(user.pk)),
+            "token": default_token_generator.make_token(user),
+            "new_password": new_password,
+            "re_new_password": new_password,
+        },
+        content_type="application/json",
+    )
+
+    assert response.status_code == expected_status
+    user.refresh_from_db()
+    assert user.check_password(new_password) is (
+        expected_status == status.HTTP_204_NO_CONTENT
+    )
+
+
+@pytest.mark.parametrize(
+    ("new_password", "expected_status"),
+    [
+        ("short12", status.HTTP_400_BAD_REQUEST),
+        ("longer12", status.HTTP_204_NO_CONTENT),
+    ],
+)
+def test_set_password_minimum_length(new_password, expected_status):
+    """Changing to a password too short to sign in with is rejected"""
+    user = _create_email_user()
+    client = Client()
+    client.force_login(user)
+
+    response = client.post(
+        reverse("set-password-api"),
+        {"current_password": "password123", "new_password": new_password},
+        content_type="application/json",
+    )
+
+    assert response.status_code == expected_status
+    user.refresh_from_db()
+    assert user.check_password(new_password) is (
+        expected_status == status.HTTP_204_NO_CONTENT
+    )
