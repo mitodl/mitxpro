@@ -19,7 +19,7 @@ dependencies = [
     "celery==5.7.0",
     "celery-redbeat==2.4.2",
     "cybersource-rest-client-python==0.0.81",
-    "dj-database-url==3.1.2",
+    "dj-database-url==3.2.0",
     "django==5.2.20",
     "django-anymail[mailgun]==15.3",
     "django-filter>=24",
