@@ -15,7 +15,7 @@ The app stores the MaxMind data in its own tables for these reasons:
 
 - Eliminating extra API calls: MaxMind does provide a Web service for this but that involves making an external API call (and thus additional processing time, etc.)
 - More efficient storage of data: MaxMind also provides a Python client that can read their binary database files - but those are at least 8MB in size and require hitting the filesystem
-- Ease of lookup: Since we just store the data in Postgres, it's available for adhoc queries, and can be optimized with custom indexing if so requierd
+- Ease of lookup: Since we just store the data in Postgres, it's available for adhoc queries, and can be optimized with custom indexing if so required
 
 The model consists of two tables:
 

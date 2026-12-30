@@ -56,7 +56,7 @@ class B2BPurchaseForm extends React.Component<Props> {
   formikRef = React.createRef<Formik>();
 
   componentDidMount() {
-    // on page load apply the coupon code provided in the URL query paramater
+    // on page load apply the coupon code provided in the URL query parameter
     const formikRef = this.formikRef;
     if (formikRef) {
       const formikRefObj = formikRef.current;

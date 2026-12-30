@@ -101,7 +101,7 @@ class Command(BaseCommand):
 
         (edx_host, edx_gateway_port) = self.determine_edx_hostport(**kwargs)
 
-        # Step 1: run createsuperuesr
+        # Step 1: run createsuperuser
         if kwargs["superuser"]:
             self.stdout.write(self.style.SUCCESS("Creating superuser..."))
 

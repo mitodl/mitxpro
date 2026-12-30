@@ -49,7 +49,7 @@ class EmailDebuggerView(View):
 
     def get(self, request):
         """
-        Dispalys the debugger UI
+        Displays the debugger UI
         """
         form = self.form_cls(initial=self.initial)
         return render(request, self.template_name, {"form": form})

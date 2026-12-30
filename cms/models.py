@@ -2330,7 +2330,7 @@ class CertificatePage(CourseProgramChildPage):
 
     class PartnerLogoPlacement(models.IntegerChoices):
         """
-        Partner Logo placment choices.
+        Partner Logo placement choices.
         """
 
         FIRST = 1, "First"

@@ -121,7 +121,7 @@ class Command(BaseCommand):
         """
         Find the orders to work on.
 
-        Only orders still in `created` are candidates. Stripe orders addtionally
+        Only orders still in `created` are candidates. Stripe orders additionally
         need a checkout session recorded: without that ID there is nothing to
         ask Stripe about. CyberSource orders are looked up by reference number,
         so they need nothing extra.

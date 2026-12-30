@@ -94,7 +94,7 @@ def complete_google_auth(request):
 @csrf_exempt
 def handle_watched_sheet_update(request):
     """
-    View that handles requests sent from Google's push notification service when changes are made to the
+    View that handles requests sent from Google's push notification service when changes are made to
     a sheet with a file watch applied.
     """
     channel_id = request.META.get("HTTP_X_GOOG_CHANNEL_ID")

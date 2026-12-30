@@ -1,4 +1,4 @@
-"""Course views verson 1"""
+"""Course views version 1"""
 
 from django.db.models import Prefetch, Q
 from mitol.digitalcredentials.mixins import DigitalCredentialsRequestViewSetMixin

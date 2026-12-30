@@ -1881,7 +1881,7 @@ def fetch_and_serialize_unused_coupons(user):
     Args:
         user (User): A user
     Returns:
-        list: A list of dicts that represent an unreedeemed coupon, e.g.:
+        list: A list of dicts that represent an unredeemed coupon, e.g.:
             {
                 "coupon_code": "abcdef012345,
                 "product_id": 123,
@@ -2104,7 +2104,7 @@ def create_coupons(  # noqa: PLR0913
 
 def determine_order_status_change(order, decision):
     """
-    Detemine what the new order status should be based on the CyberSource decision.
+    Determine what the new order status should be based on the CyberSource decision.
 
     Args:
         order (OrderAbstract): An order object with a status field

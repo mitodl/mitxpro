@@ -62,7 +62,7 @@ def test_seed_and_unseed_data(seeded):
         len(course_data.get("course_runs", []))
         for course_data in seeded.raw_data["courses"]
     )
-    # Hardcoding this value since it would be annoying to check for it programatically
+    # Hardcoding this value since it would be annoying to check for it programmatically
     expected_products = 12
     expected_resource_pages = len(seeded.raw_data["resource_pages"])
     assert Program.objects.count() == expected_programs
