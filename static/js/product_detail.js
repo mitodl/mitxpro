@@ -4,7 +4,7 @@
 export default function productDetails() {
   const navbar = $("#subNavBarContainer");
 
-  // Makes sure to run the script only when DOM conatins #subNavBarContainer (i.e on product page)
+  // Makes sure to run the script only when DOM contains #subNavBarContainer (i.e on product page)
   if (navbar.length) {
     // FAQs
     $("body").on("click", ".readmore", function (e) {

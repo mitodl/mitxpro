@@ -44,7 +44,7 @@
 
 ## How to create a Course Run
 
-The course team will announce on the xpro_newcourses moira list, after the course has been created in edX Studio. The announcement should include at minimum the course id. Pricing information will be provided by the marketing team, usiing the same moira list.
+The course team will announce on the xpro_newcourses moira list, after the course has been created in edX Studio. The announcement should include at minimum the course id. Pricing information will be provided by the marketing team, using the same moira list.
 
 1. **[Create a Program](#how-to-create-a-program)** if necessary
 
@@ -56,7 +56,7 @@ The course team will announce on the xpro_newcourses moira list, after the cours
 
 - **Course**: choose from the drop down
 - **Title**: should be the title of the course. Note this value should sync from xPRO Studio on a nightly basis. You can also use the management command `sync_courseruns` to do it immediately.
-- **Courseware id**: is the key for integration with open edX. It must be the same as the one used on xPRO Studiio, e.g. `course-v1:xPRO+SysEngx1+R4`
+- **Courseware id**: is the key for integration with open edX. It must be the same as the one used on xPRO Studio, e.g. `course-v1:xPRO+SysEngx1+R4`
 - **Run tag**: should be the last component of the course id, e.g. `R4`
 - **Courseware url**: assuming this is an open edX course, the courseware path should be of the form
   `/courses/{course id}/course/`. Note that this path is not validated. (See

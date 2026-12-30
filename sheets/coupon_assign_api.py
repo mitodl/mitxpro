@@ -897,7 +897,7 @@ class CouponAssignmentHandler:
     def update_coupon_delivery_statuses(self, assignment_status_map):
         """
         Updates product coupon assignment records and their corresponding rows in the spreadsheet based on the
-        contents of the assigment status map.
+        contents of the assignment status map.
 
         Args:
             assignment_status_map (AssignmentStatusMap): An object representing the status of messages sent for

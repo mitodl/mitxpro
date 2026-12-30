@@ -1254,7 +1254,7 @@ class OrderReceiptSerializer(serializers.ModelSerializer):
         return coupon_redemption.coupon_version.coupon.coupon_code
 
     def get_purchaser(self, instance):
-        """Get the purchaser infrmation"""
+        """Get the purchaser information"""
         return ExtendedLegalAddressSerializer(instance.purchaser.legal_address).data
 
     class Meta:

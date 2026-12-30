@@ -299,7 +299,7 @@ def test_product_valid_object_id(object_id, is_valid):
     if isinstance(object_id, CourseRunFactory):
         object_id = CourseRunFactory.create().id
     if not is_valid:
-        # The factories somehow won't let me create this one product with non-null object_id and and null content_object.
+        # The factories somehow won't let me create this one product with non-null object_id and null content_object.
         # So, I'm trying that case without factories.
         with pytest.raises(ValidationError) as exc:
             Product.objects.create(object_id=object_id)

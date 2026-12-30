@@ -151,7 +151,7 @@ class Product(TimestampedModel):
 
     @property
     def run_queryset(self):
-        """Get a queryset for the runs related to the the product"""
+        """Get a queryset for the runs related to the product"""
         from courses.models import CourseRun
 
         if self.content_type.model == "courserun":

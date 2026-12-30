@@ -118,7 +118,7 @@ SECURE_SSL_REDIRECT = get_bool(
 SECURE_SSL_HOST = get_string(
     name="MITXPRO_SECURE_SSL_HOST",
     default=None,
-    description="Hostame to redirect non-secure requests to. "
+    description="Hostname to redirect non-secure requests to. "
     "Overrides value from HOST header.",
 )
 
@@ -198,7 +198,7 @@ INSTALLED_APPS = (
     "hubspot_xpro",
     "voucher",
     "maxmind",
-    # ol-dango apps, must be after this project's apps for template precedence
+    # ol-django apps, must be after this project's apps for template precedence
     "mitol.hubspot_api.apps.HubspotApiApp",
     "mitol.common.apps.CommonApp",
     "mitol.observability.apps.ObservabilityConfig",
@@ -1036,7 +1036,7 @@ MITOL_DIGITAL_CREDENTIALS_BUILD_CREDENTIAL_FUNC = (
     "courses.credentials.build_digital_credential"
 )
 
-# mitol-django-authenticaton
+# mitol-django-authentication
 MITOL_AUTHENTICATION_FROM_EMAIL = MAILGUN_FROM_EMAIL
 MITOL_AUTHENTICATION_REPLY_TO_EMAIL = MITXPRO_REPLY_TO_ADDRESS
 

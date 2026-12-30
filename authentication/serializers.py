@@ -285,7 +285,7 @@ class SocialAuthSerializer(serializers.Serializer):
         if result.provider is None:
             result.provider = EmailAuth.name
 
-        # update self.instance so we serializer the reight object
+        # update self.instance so we serialize the right object
         self.instance = result
 
         return result

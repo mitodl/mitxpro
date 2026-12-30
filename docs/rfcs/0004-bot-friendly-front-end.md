@@ -111,6 +111,6 @@ After talking with Peter and Ferdi, we established a few things:
    catalog page chief among them).
 1. We intend to support non-JS users, at least for the public-facing pages.
 
-All of this points to to the hybrid approach. If we end up having highly-interactive
+All of this points to the hybrid approach. If we end up having highly-interactive
 JS-only pages for which we want to have some specialized content in the Facebook preview,
 we can implement that with option 1.

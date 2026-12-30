@@ -146,7 +146,7 @@ spreadsheet and directly edit the columns there.
 
 Example scenario: On the Enrollment Code Request spreadsheet, some row has some detail in the Errors column indicating that a
 user doesn't exist due to a misspelled email address. To fix this, you would go to the "Form Responses" worksheet
-(which holds the the raw response data from the form), find the row that matches the one you saw on the main worksheet
+(which holds the raw response data from the form), find the row that matches the one you saw on the main worksheet
 with the error text, and updated the email column value there.
 
 Google sends file watch requests to our app if anything in the spreadsheet is edited, so those changes to the Form

@@ -1,4 +1,4 @@
-"""JS interopability template tags"""
+"""JS interoperability template tags"""
 
 import json
 
