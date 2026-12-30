@@ -170,7 +170,7 @@ def test_create_user_serializer(
         data={
             "username": "fakename",
             "email": "fake@fake.edu",
-            "password": "fake",
+            "password": "fakepass",
             "legal_address": sample_address,
         }
     )
@@ -184,6 +184,24 @@ def test_create_user_serializer(
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("password", "is_valid"), [("short12", False), ("longer12", True)]
+)
+def test_user_serializer_password_minimum_length(
+    user, sample_address, password, is_valid
+):
+    """A password too short to sign in with is rejected when updating a user"""
+    serializer = UserSerializer(
+        instance=user,
+        data={"password": password, "legal_address": sample_address},
+        partial=True,
+    )
+
+    assert serializer.is_valid() is is_valid
+    assert ("password" in serializer.errors) is not is_valid
+
+
+@pytest.mark.django_db
 def test_create_user_serializer_affiliate(sample_address):
     """UserSerializer should create a new affiliate tracking record if an affiliate id was passed in the context"""
     affiliate = AffiliateFactory.create()
@@ -191,7 +209,7 @@ def test_create_user_serializer_affiliate(sample_address):
         data={
             "username": "fakename",
             "email": "fake@fake.edu",
-            "password": "fake",
+            "password": "fakepass",
             "legal_address": sample_address,
         },
         context={"affiliate_id": affiliate.id},
