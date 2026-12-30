@@ -25,7 +25,6 @@ mitol-drf-lint = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
 
 [manifest]
 constraints = [{ name = "certifi", specifier = ">=2026.10.19" }]
-overrides = [{ name = "djoser", specifier = "==2.3.5" }]
 
 [[package]]
 name = "amqp"
@@ -1983,7 +1982,7 @@ wheels = [
 
 [[package]]
 name = "mitol-django-authentication"
-version = "2026.10.30"
+version = "2026.12.30"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -1994,10 +1993,12 @@ dependencies = [
     { name = "djoser" },
     { name = "mitol-django-common" },
     { name = "mitol-django-mail" },
+    { name = "social-auth-app-django" },
+    { name = "sqlparse" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/72/97/7b3a7c15921af2b279d8a34852c94316e83d2bc8be24c87eaed9f588dc9e/mitol_django_authentication-2026.10.30.tar.gz", hash = "sha256:379a246594fee78d009427b4cf8aa77647804e39863151977361a4b12ad93997", size = 5318, upload-time = "2026-10-30T12:55:40.041Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/64/97/4c5a1c03d406504aa351c25ff7616d1de4ab173ad54f5b967c02ea7210bb/mitol_django_authentication-2026.12.30.tar.gz", hash = "sha256:2e4c6e39c3a4ad7948dfc8a04a4c2511cc9e92412f031853c638bb5d44c755e2", size = 6537, upload-time = "2026-12-30T12:58:53.04Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/34/27689740ea8ebd347580b60f97e2e91b507a074c2a3b551833fef34c3336/mitol_django_authentication-2026.10.30-py3-none-any.whl", hash = "sha256:b8a3cd35bf300d61b9b959d52cebf1b6e7316ba933a113a94361b04c9e2f9eb5", size = 8428, upload-time = "2026-10-30T12:55:38.908Z" },
+    { url = "https://files.pythonhosted.org/packages/08/f7/3a041fe7d5bb1f3cc09b27c550ee262e33d5ca0d774d362672d9d441198b/mitol_django_authentication-2026.12.30-py3-none-any.whl", hash = "sha256:2dea2e03f8e4173948170e58fea6dae7e9391dcf08d3b2b2c68dda4672251c56", size = 9663, upload-time = "2026-12-30T12:58:52.01Z" },
 ]
 
 [[package]]
@@ -2284,7 +2285,7 @@ requires-dist = [
     { name = "granian", specifier = ">=2.7.2" },
     { name = "hubspot-api-client", specifier = "==12.0.0" },
     { name = "ipython", specifier = ">=9.0.0,<10" },
-    { name = "mitol-django-authentication", specifier = "==2026.10.30" },
+    { name = "mitol-django-authentication", specifier = "==2026.12.30" },
     { name = "mitol-django-common", specifier = "==2026.10.29" },
     { name = "mitol-django-digital-credentials", specifier = "==2026.10.30" },
     { name = "mitol-django-hubspot-api", specifier = "==2026.10.30" },
