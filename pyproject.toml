@@ -79,7 +79,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-prek = ["prek==0.6.1"]
+prek = ["prek==0.6.2"]
 dev = [
     { include-group = "prek" },
     "bpython",
