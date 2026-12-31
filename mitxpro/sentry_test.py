@@ -5,6 +5,7 @@ import logging
 
 import pytest
 import sentry_sdk
+import stripe
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.transport import Transport
@@ -17,6 +18,10 @@ from b2b_ecommerce.constants import (
 from ecommerce.api import generate_cybersource_sa_signature
 from ecommerce.constants import (
     REFERENCE_NUMBER_PREFIX as B2C_REFERENCE_NUMBER_PREFIX,
+)
+from ecommerce.constants import (
+    STRIPE_EVENT_CHECKOUT_SESSION_COMPLETED,
+    STRIPE_EVENT_CHECKOUT_SESSION_EXPIRED,
 )
 from mitxpro.sentry import (
     before_send,
@@ -214,12 +219,14 @@ def test_real_sdk_scrubs_params_and_local_variables(sentry_transport):
     [
         ("https://xpro.example/api/order_fulfillment/", None, True),
         (None, "/api/order_fulfillment/", True),
+        ("https://xpro.example/api/checkout/stripe-webhook/", None, True),
+        (None, "/api/checkout/stripe-webhook/", True),
         ("https://xpro.example/api/checkout/", "/api/checkout/", False),
         (None, None, False),
     ],
 )
 def test_scrub_request_body(url, transaction, scrubbed):
-    """Only the order fulfillment endpoint loses its request body."""
+    """Only the payment processor callbacks lose their request body."""
     event = {
         "transaction": transaction,
         "request": {"url": url, "method": "POST", "data": {"email": "x"}},
@@ -284,5 +291,84 @@ def test_order_fulfillment_billing_details_not_sent_to_sentry(settings, signed, 
     assert transport.events
     if signed:
         assert any("exception" in event for event in transport.events)
+    for event in transport.events:
+        assert "learner@example.invalid" not in json.dumps(event)
+
+
+def _stripe_checkout_event(event_type, *, padded):
+    """A checkout.session event carrying the buyer's billing details."""
+    session = {
+        "id": "cs_test_123",
+        "object": "checkout.session",
+        "customer_details": {
+            "email": "learner@example.invalid",
+            "name": "Learner Example",
+            "address": {"line1": "1 Example St", "city": "Cambridge"},
+        },
+    }
+    if padded:
+        # Real checkout.session events run to several KB, past the 1,000-byte
+        # "small" request body limit, so only frame locals would carry them.
+        session["metadata"] = {"padding": "x" * 3000}
+    return {
+        "id": "evt_test_123",
+        "object": "event",
+        "type": event_type,
+        "data": {"object": session},
+    }
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "event_type,padded,validate,expected_status",
+    [
+        (STRIPE_EVENT_CHECKOUT_SESSION_COMPLETED, True, True, 500),
+        (STRIPE_EVENT_CHECKOUT_SESSION_COMPLETED, False, True, 500),
+        (STRIPE_EVENT_CHECKOUT_SESSION_EXPIRED, True, True, 500),
+        # No StripeWebhookSecret configured, so signature validation fails
+        (STRIPE_EVENT_CHECKOUT_SESSION_COMPLETED, True, False, 401),
+    ],
+)
+def test_stripe_webhook_billing_details_not_sent_to_sentry(  # noqa: PLR0913
+    mocker, event_type, padded, validate, expected_status
+):
+    """
+    No billing details reach Sentry from /api/checkout/stripe-webhook/: not from
+    the view's event/checkout_session locals when fulfillment or cancellation
+    raises, not from request.data, and not from ol-django's payload locals when
+    the signature can't be validated.
+    """
+    body = _stripe_checkout_event(event_type, padded=padded)
+    if validate:
+        mocker.patch(
+            "ecommerce.views.PaymentGateway.validate_processor_response",
+            return_value=stripe.Event.construct_from(body, "sk_test"),
+        )
+        mocker.patch("ecommerce.views.fulfill_stripe_order", side_effect=Exception)
+        mocker.patch("ecommerce.views.cancel_stripe_order", side_effect=Exception)
+    transport = FakeTransport()
+    sentry_sdk.init(
+        dsn="https://k@o0.ingest.sentry.io/0",
+        transport=transport,
+        before_send=before_send,
+        default_integrations=False,
+        max_request_body_size="small",
+        integrations=[
+            DjangoIntegration(),
+            LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
+        ],
+    )
+    try:
+        resp = Client(raise_request_exception=False).post(
+            "/api/checkout/stripe-webhook/",
+            json.dumps(body),
+            content_type="application/json",
+        )
+        sentry_sdk.flush()
+    finally:
+        sentry_sdk.get_global_scope().set_client(None)
+
+    assert resp.status_code == expected_status
+    assert any("exception" in event for event in transport.events)
     for event in transport.events:
         assert "learner@example.invalid" not in json.dumps(event)
