@@ -4,6 +4,49 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2026.12.30.1] - 2026-12-30
+
+### Changes
+
+- **chore(deps): update astral-sh/setup-uv action to v10.4.2** (#4317) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update postgres:18.7 docker digest to 6ffe8a1** (#4316) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): lock file maintenance** (#4107) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency boto3 to v1.45.6** (#4323) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency faker to v40.83.0** (#4326) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency js-yaml to v5.6.1** (#4311) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency @sentry/browser to v11.29.0** (#4313) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update node.js to v24.24.0** (#4314) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update typescript-eslint monorepo to v8.77.0** (#4318) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency reselect to v5.4.0** (#4324) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency sqlparse to v0.6.1 [security]** (#4321) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update zizmorcore/zizmor-action action to v0.9.2** (#4315) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency boto3 to v1.45.0** (#4306) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency js-yaml to v5.6.0** (#4302) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency prek to v0.6.1** (#4304) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency django to v5.2.20 [security]** (#4291) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency eslint-config-prettier to v10.2.0** (#4301) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency boto3 to v1.44.22** (#4300) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency prettier to v3.10.3** (#4298) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency react-day-picker to v10.0.3** (#4299) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update actions/setup-node action to v7.2.0** (#4294) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency hls.js to v1.7.5** (#4293) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency faker to v40.69.0** (#4296) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency @sentry/browser to v11.27.0** (#4295) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency jsdom to v31.3.0** (#4297) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(ecommerce): stop logging expected CyberSource signature and payload** (#4260) by 88967643+Anas12091101@users.noreply.github.com
+- **chore(deps): update dependency eslint-config-prettier to v10.1.9** (#4283) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency prettier to v3.10.2** (#4285) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency autoprefixer to v10.7.1** (#4282) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency prek to v0.5.12** (#4284) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency astral-sh/uv to v0.13.10** (#4281) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency django-anymail to v15.3** (#4289) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update postgres docker tag to v18.7** (#4288) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency stylelint to v18.2.0** (#4287) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update nginx docker tag to v1.31.10** (#4286) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency mitol-django-digital-credentials to v2026** (#4271) by 29139614+renovate[bot]@users.noreply.github.com
+- **chore(deps): update dependency posthog-js to v1.457.7** (#4277) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency boto3 to v1.44.15** (#4278) by 29139614+renovate[bot]@users.noreply.github.com
+
 ## [2026.12.7.1] - 2026-12-07
 
 ### Changes
