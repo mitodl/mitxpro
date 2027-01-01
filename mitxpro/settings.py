@@ -26,7 +26,7 @@ from redbeat import RedBeatScheduler
 from mitxpro.celery_utils import OffsettingSchedule
 from mitxpro.sentry import init_sentry
 
-VERSION = "2026.12.30.1"
+VERSION = "2027.1.1.1"
 
 env.reset()
 

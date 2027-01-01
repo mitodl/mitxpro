@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2027.1.1.1] - 2027-01-01
+
+### Changes
+
+- **chore(deps): update dependency prek to v0.6.2** (#4336) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update dependency boto3 to v1.45.8** (#4327) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix(deps): update mitol-django-authentication to 2026.12.30 and drop the djoser override** (#4332) by 34372316+arslanashraf7@users.noreply.github.com
+- **fix(deps): update dependency dj-database-url to v3.2.0** (#4328) by 29139614+renovate[bot]@users.noreply.github.com
+- **fix: reject new passwords too short to sign in with** (#4330) by asad.ali@arbisoft.com
+
 ## [2026.12.30.1] - 2026-12-30
 
 ### Changes
