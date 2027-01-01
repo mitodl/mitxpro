@@ -100,6 +100,31 @@ describe("DashboardPage", () => {
     );
   });
 
+  for (const hasDeadline of [false, true]) {
+    for (const hasStart of [false, true]) {
+      it(`renders only available enrollment dates (deadline: ${hasDeadline}, start: ${hasStart})`, async () => {
+        const coupon = {
+          ...makeUnusedCoupon(),
+          product_type: "courserun",
+          expiration_date: hasDeadline ? "2026-05-01" : null,
+          start_date: hasStart ? "2026-06-01" : null,
+        };
+        const { inner } = await renderPage({
+          entities: {
+            currentUser: { ...currentUser, unused_coupons: [coupon] },
+          },
+        });
+        const card = inner.find(".enrollment-code");
+        const text = card.text();
+        assert.notInclude(text, "Invalid date");
+        assert.include(text, "enroll in the course for free");
+        assert.equal(text.includes(" by May 1, 2026"), hasDeadline);
+        assert.equal(text.includes("Start Date: June 1, 2026"), hasStart);
+        assert.isTrue(card.find(".btn-enroll").exists());
+      });
+    }
+  }
+
   it("shows a message if the user has no enrollments", async () => {
     const { inner } = await renderPage({
       entities: {

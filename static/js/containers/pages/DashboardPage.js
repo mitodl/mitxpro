@@ -323,18 +323,27 @@ export class DashboardPage extends React.Component<Props, State> {
                   Enrollment Code - <span>{enrollmentCode.coupon_code}</span>
                 </p>
                 <p>
-                  Use code by{" "}
-                  <span className="expiration-date">
-                    {formatPrettyDate(moment(enrollmentCode.expiration_date))}
-                  </span>
-                  {", "}
-                  to enroll in <span>{enrollmentCode.product_type}</span> for
-                  free
-                  <br />
-                  Start Date:{" "}
-                  <span>
-                    {formatPrettyDate(moment(enrollmentCode.start_date))}
-                  </span>
+                  Use this code to enroll in the{" "}
+                  {enrollmentCode.product_type === "program"
+                    ? "program"
+                    : "course"}{" "}
+                  for free
+                  {enrollmentCode.expiration_date && (
+                    <span className="expiration-date">
+                      {" by "}
+                      {formatPrettyDate(moment(enrollmentCode.expiration_date))}
+                    </span>
+                  )}
+                  .
+                  {enrollmentCode.start_date && (
+                    <>
+                      <br />
+                      Start Date:{" "}
+                      <span>
+                        {formatPrettyDate(moment(enrollmentCode.start_date))}
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
             </div>
