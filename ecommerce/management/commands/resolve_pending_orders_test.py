@@ -6,6 +6,8 @@ import pytest
 from django.core.management import CommandError, call_command
 from mitol.payment_gateway.constants import MITOL_PAYMENT_GATEWAY_STRIPE
 
+from courses.factories import CourseRunEnrollmentFactory
+from courses.models import CourseRunEnrollment
 from ecommerce.constants import (
     STRIPE_CHECKOUT_STATUS_CANCELLED,
     STRIPE_CHECKOUT_STATUS_PAID,
@@ -231,6 +233,48 @@ def test_paid_cybersource_transaction_fulfills_the_order(
     # or determine_order_status_change fails a paid order.
     assert replayed["decision"] == "ACCEPT"
     assert replayed["reason_code"] == "100"
+
+
+def test_cybersource_enrollment_failure_can_be_retried(mocker, cybersource_stuck_order):
+    """A partial enrollment must not make a paid order invisible to the next run."""
+    order = cybersource_stuck_order
+    refno = order.reference_number
+    _patch_cybersource(
+        mocker,
+        [["7883514374536923204011", refno, "2026-09-02"]],
+        _library_payload(refno, "100"),
+    )
+    send_receipt = mocker.patch("ecommerce.api.send_ecommerce_order_receipt")
+    sync = mocker.patch("ecommerce.api.sync_hubspot_deal")
+
+    def enroll(paid_order):
+        CourseRunEnrollmentFactory.create(order=paid_order, user=paid_order.purchaser)
+        if enroll_items.call_count == 1:
+            raise RuntimeError("enrollment interrupted")
+
+    enroll_items = mocker.patch(
+        "ecommerce.api.enroll_user_in_order_items", side_effect=enroll
+    )
+    enrollments = CourseRunEnrollment.objects.filter(order=order)
+
+    with pytest.raises(CommandError, match="could not be resolved"):
+        call_command(COMMAND, order=refno, commit=True, stderr=StringIO())
+
+    order.refresh_from_db()
+    assert order.status == Order.CREATED
+    assert not enrollments.exists()
+    assert not order.receipt_set.exists()
+    sync.assert_not_called()
+    send_receipt.assert_not_called()
+
+    call_command(COMMAND, order=refno, commit=True)
+
+    order.refresh_from_db()
+    assert order.status == Order.FULFILLED
+    assert enrollments.count() == 1
+    assert order.receipt_set.count() == 1
+    sync.assert_called_once_with(order)
+    send_receipt.assert_called_once()
 
 
 def test_declined_cybersource_transaction_still_replays(

@@ -2138,33 +2138,34 @@ def fulfill_order(request_data):
     Args:
         request_data (dict): Request data from CyberSource
     """
-    # First, save this information in a receipt
-    receipt = Receipt.objects.create(data=request_data)
-
-    # Link the order with the receipt if we can parse it
     reference_number = request_data["req_reference_number"]
     req_bill_to_email = request_data.get("req_bill_to_email")
     order = Order.objects.get_by_reference_number(reference_number)
-    receipt.order = order
-    receipt.save()
 
-    new_order_status = determine_order_status_change(order, request_data["decision"])
-    if new_order_status is None:
-        # This is a duplicate message, ignore since it's already handled
-        return
+    with transaction.atomic():
+        # A replay and the merchant POST can arrive together. Recheck the
+        # status under the lock before enrolling.
+        order = Order.objects.select_for_update().get(id=order.id)
+        Receipt.objects.create(data=request_data, order=order)
+        new_order_status = determine_order_status_change(
+            order, request_data["decision"]
+        )
+        if new_order_status is None:
+            return
 
-    order.status = new_order_status
-    order.save()
+        if new_order_status == Order.FULFILLED:
+            # A failed enrollment must leave the order eligible for a retry.
+            complete_order(order)
+
+        order.status = new_order_status
+        order.save()
+        order.save_and_log(None)
+
     sync_hubspot_deal(order)
-
     if order.status == Order.FULFILLED:
-        complete_order(order)
         send_ecommerce_order_receipt(
             order=order, cyber_source_provided_email=req_bill_to_email
         )
-
-    # Save to log everything to an audit table including enrollments created in complete_order
-    order.save_and_log(None)
 
 
 def get_product_from_text_id(text_id):
