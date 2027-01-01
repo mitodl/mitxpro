@@ -265,11 +265,11 @@ export type B2BCheckoutPayload = {
 export type EnrollmentCode = {
   coupon_code: number,
   product_id: number,
-  expiration_date: Date,
+  expiration_date: ?Date,
   product_title: string,
   product_type: string,
   thumbnail_url: string,
-  start_date: Date,
+  start_date: ?Date,
 };
 
 export type Eligibility = {
