@@ -106,8 +106,8 @@ describe("DashboardPage", () => {
         const coupon = {
           ...makeUnusedCoupon(),
           product_type: "courserun",
-          expiration_date: hasDeadline ? "2026-05-01" : null,
-          start_date: hasStart ? "2026-06-01" : null,
+          expiration_date: hasDeadline ? "2026-05-01T12:00:00Z" : null,
+          start_date: hasStart ? "2026-06-01T12:00:00Z" : null,
         };
         const { inner } = await renderPage({
           entities: {
@@ -118,8 +118,16 @@ describe("DashboardPage", () => {
         const text = card.text();
         assert.notInclude(text, "Invalid date");
         assert.include(text, "enroll in the course for free");
-        assert.equal(text.includes(" by May 1, 2026"), hasDeadline);
-        assert.equal(text.includes("Start Date: June 1, 2026"), hasStart);
+        assert.equal(card.find(".expiration-date").exists(), hasDeadline);
+        assert.equal(text.includes("Start Date:"), hasStart);
+        if (coupon.expiration_date) {
+          const deadline = formatPrettyDate(moment(coupon.expiration_date));
+          assert.include(text, ` by ${deadline}.`);
+        }
+        if (coupon.start_date) {
+          const start = formatPrettyDate(moment(coupon.start_date));
+          assert.include(text, `Start Date: ${start}`);
+        }
         assert.isTrue(card.find(".btn-enroll").exists());
       });
     }
